@@ -1,0 +1,7 @@
+[bot]
+name = "Base"
+description = "a multipurpose Fluxer bot that aims to bring useful tools together in one place"
+command_prefix = "!"
+
+[branding]
+color = "#C5FA70"

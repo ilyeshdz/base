@@ -1,14 +1,15 @@
 import { Events, PermissionFlags, type Client, type Guild, type GuildChannel, type TextChannel } from '@fluxerjs/core';
+import { config } from '../../../config.ts';
 import { createEmbed } from '../../../utils/embed.ts';
 import { logger } from '../../../utils/logger.ts';
 
 function createWelcomeEmbed() {
   return createEmbed({
-    title: 'Thanks for adding Base!',
+    title: `Thanks for adding ${config.bot.name}!`,
     description:
-      'Base is a multipurpose Fluxer bot built to bring useful tools together in one place. New features are added over time through focused modules.\n\n' +
-      '**Get started:** try `!ping` to check the bot and view its connection latency.\n' +
-      '**Commands:** the default prefix is `!`. More commands will arrive as Base grows.',
+      `${config.bot.name} is ${config.bot.description}.\n\n` +
+      `**Get started:** try \`${config.bot.commandPrefix}ping\` to check the bot and view its connection latency.\n` +
+      `**Commands:** the command prefix is \`${config.bot.commandPrefix}\`. More commands will arrive as the project grows.`,
   });
 }
 

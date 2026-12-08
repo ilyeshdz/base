@@ -1,0 +1,62 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { parse } from 'smol-toml';
+
+export interface BotConfig {
+  bot: {
+    name: string;
+    description: string;
+    commandPrefix: string;
+  };
+  branding: {
+    color: string;
+  };
+}
+
+function asTable(value: unknown, name: string): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`Configuration section [${name}] must be a table.`);
+  }
+
+  return value as Record<string, unknown>;
+}
+
+function readString(table: Record<string, unknown>, key: string, section: string): string {
+  const value = table[key];
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new Error(`Configuration value ${section}.${key} must be a non-empty string.`);
+  }
+
+  return value.trim();
+}
+
+function loadConfig(): BotConfig {
+  const configPath = resolve(process.env.BOT_CONFIG_FILE ?? 'config.toml');
+  let parsed: Record<string, unknown>;
+
+  try {
+    parsed = parse(readFileSync(configPath, 'utf8'), { unsafeKeyBehaviour: 'throw' });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`Could not load TOML config at ${configPath}: ${reason}`, { cause: error });
+  }
+
+  const bot = asTable(parsed.bot, 'bot');
+  const branding = asTable(parsed.branding, 'branding');
+  const color = readString(branding, 'color', 'branding');
+
+  if (!/^#[\da-fA-F]{6}$/.test(color)) {
+    throw new Error('Configuration value branding.color must be a six-digit hex color (for example, #C5FA70).');
+  }
+
+  return {
+    bot: {
+      name: readString(bot, 'name', 'bot'),
+      description: readString(bot, 'description', 'bot'),
+      commandPrefix: readString(bot, 'command_prefix', 'bot'),
+    },
+    branding: { color },
+  };
+}
+
+export const config = loadConfig();

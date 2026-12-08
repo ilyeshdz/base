@@ -1,7 +1,8 @@
 import { EmbedBuilder } from '@fluxerjs/core';
+import { config } from '../config.ts';
 
 export const EMBED_COLORS = {
-  brand: '#C5FA70',
+  brand: config.branding.color,
   success: '#57F287',
   error: '#ED4245',
 } as const;

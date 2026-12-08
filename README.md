@@ -15,7 +15,7 @@ npm install
 cp .env.example .env
 ```
 
-Add your bot token to `.env`, then start the bot in development mode:
+Add your Fluxer bot token to `.env`, then start the bot in development mode:
 
 ```sh
 npm run dev
@@ -28,7 +28,23 @@ npm run build
 npm start
 ```
 
-The starter responds to `!ping` (or the prefix set in `COMMAND_PREFIX`) with `Pong!`.
+The starter responds to `!ping` with a latency embed. The default prefix, welcome message identity, and brand color are defined in `config.toml`.
+
+## Configuration
+
+Edit `config.toml` to set the bot's displayed identity, command prefix, and embed color. `BOT_CONFIG_FILE` can point to a different TOML file; relative paths are resolved from the working directory. Keep the bot token in an environment variable or `.env` file rather than in TOML.
+
+## Docker
+
+Build and run the bot, supplying the token through the environment and mounting your TOML config:
+
+```sh
+docker build -t base-bot .
+docker run --rm \
+  -e FLUXER_BOT_TOKEN=your-token \
+  -v "$PWD/config.toml:/app/config.toml:ro" \
+  base-bot
+```
 
 ## Modules
 
