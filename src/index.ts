@@ -1,5 +1,6 @@
 import { Client, Events } from '@fluxerjs/core';
 import { modules } from './modules/index.ts';
+import { logger } from './utils/logger.ts';
 
 const token = process.env.FLUXER_BOT_TOKEN;
 if (!token) {
@@ -10,11 +11,11 @@ const client = new Client();
 
 for (const module of modules) {
   module.registerEvents?.(client);
-  console.info(`Loaded module: ${module.name}`);
+  logger.info({ module: module.name }, 'Loaded module');
 }
 
 client.on(Events.Error, (error) => {
-  console.error('Fluxer client error:', error);
+  logger.error({ err: error }, 'Fluxer client error');
 });
 
 await client.login(token);

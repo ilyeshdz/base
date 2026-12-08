@@ -1,7 +1,8 @@
 import { Events, type Client } from '@fluxerjs/core';
+import { logger } from '../../../utils/logger.ts';
 
 export function registerReadyEvent(client: Client): void {
   client.on(Events.Ready, () => {
-    console.info(`Connected to Fluxer as ${client.user?.username ?? 'unknown user'}.`);
+    logger.info({ username: client.user?.username ?? 'unknown user' }, 'Connected to Fluxer');
   });
 }

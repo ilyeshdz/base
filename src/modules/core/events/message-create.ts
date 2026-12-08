@@ -1,5 +1,6 @@
 import { Events, type Client } from '@fluxerjs/core';
 import type { BotCommand } from '../../../types.ts';
+import { logger } from '../../../utils/logger.ts';
 
 export function registerMessageCreateEvent(
   client: Client,
@@ -18,7 +19,7 @@ export function registerMessageCreateEvent(
     try {
       await command.execute({ client, message, args });
     } catch (error) {
-      console.error(`Command \"${name}\" failed:`, error);
+      logger.error({ err: error, commandName: name, guildId: message.guildId }, 'Command failed');
       await message.reply('Something went wrong while running that command.');
     }
   });

@@ -1,5 +1,6 @@
 import { Events, PermissionFlags, type Client, type Guild, type GuildChannel, type TextChannel } from '@fluxerjs/core';
 import { createEmbed } from '../../../utils/embed.ts';
+import { logger } from '../../../utils/logger.ts';
 
 function createWelcomeEmbed() {
   return createEmbed({
@@ -28,10 +29,13 @@ export function registerGuildCreateEvent(client: Client): void {
     try {
       const owner = await client.users.fetch(guild.ownerId);
       await owner.send({ embeds: [welcome] });
-      console.info(`Sent the Base welcome DM to the owner of ${guild.name}.`);
+      logger.info({ guildId: guild.id, guildName: guild.name, ownerId: guild.ownerId }, 'Sent welcome DM');
       return;
     } catch (error) {
-      console.info(`Could not DM the owner of ${guild.name}; trying a public channel.`, error);
+      logger.debug(
+        { err: error, guildId: guild.id, guildName: guild.name, ownerId: guild.ownerId },
+        'Could not DM server owner; trying a public channel',
+      );
     }
 
     const generalChannelId = [...guild.channels.values()].find(
@@ -50,13 +54,19 @@ export function registerGuildCreateEvent(client: Client): void {
         if (!(await channel.canSend())) continue;
 
         await channel.send({ embeds: [createWelcomeEmbed()] });
-        console.info(`Sent the Base welcome message to #${channel.name} in ${guild.name}.`);
+        logger.info(
+          { guildId: guild.id, guildName: guild.name, channelId: channel.id, channelName: channel.name },
+          'Sent welcome message in public channel',
+        );
         return;
       } catch (error) {
-        console.warn(`Could not send the Base welcome message to #${channel.name} in ${guild.name}.`, error);
+        logger.debug(
+          { err: error, guildId: guild.id, channelId: channel.id, channelName: channel.name },
+          'Could not send welcome message in public channel',
+        );
       }
     }
 
-    console.warn(`Could not deliver a welcome message in ${guild.name}: no public text channel is available.`);
+    logger.warn({ guildId: guild.id, guildName: guild.name }, 'Could not deliver welcome message');
   });
 }

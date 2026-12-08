@@ -12,7 +12,8 @@
     "dev": "node --watch --experimental-strip-types --env-file-if-exists=.env src/index.ts"
   },
   "dependencies": {
-    "@fluxerjs/core": "3.4.0"
+    "@fluxerjs/core": "3.4.0",
+    "pino": "^10.4.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
