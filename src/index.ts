@@ -10,7 +10,7 @@ if (!token) {
 const client = new Client();
 
 for (const module of modules) {
-  module.registerEvents?.(client);
+  module.registerEvents?.(client, modules);
   logger.info({ module: module.name }, 'Loaded module');
 }
 

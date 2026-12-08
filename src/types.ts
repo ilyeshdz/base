@@ -4,6 +4,7 @@ export interface CommandContext {
   client: Client;
   message: Message;
   args: string[];
+  modules: BotModule[];
 }
 
 export interface BotCommand {
@@ -15,5 +16,5 @@ export interface BotCommand {
 export interface BotModule {
   name: string;
   commands?: BotCommand[];
-  registerEvents?(client: Client): void;
+  registerEvents?(client: Client, modules: BotModule[]): void;
 }

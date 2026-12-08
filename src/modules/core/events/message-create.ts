@@ -1,11 +1,12 @@
 import { Events, type Client } from '@fluxerjs/core';
-import type { BotCommand } from '../../../types.ts';
+import type { BotCommand, BotModule } from '../../../types.ts';
 import { logger } from '../../../utils/logger.ts';
 
 export function registerMessageCreateEvent(
   client: Client,
   commands: Map<string, BotCommand>,
   prefix: string,
+  modules: BotModule[],
 ): void {
   client.on(Events.MessageCreate, async (message) => {
     if (message.author.bot || !message.content.startsWith(prefix)) return;
@@ -17,7 +18,7 @@ export function registerMessageCreateEvent(
     if (!command) return;
 
     try {
-      await command.execute({ client, message, args });
+      await command.execute({ client, message, args, modules });
     } catch (error) {
       logger.error({ err: error, commandName: name, guildId: message.guildId }, 'Command failed');
       await message.reply('Something went wrong while running that command.');

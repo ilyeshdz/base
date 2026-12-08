@@ -28,7 +28,7 @@ npm run build
 npm start
 ```
 
-The starter responds to `!ping` with a latency embed. The default prefix, welcome message identity, and brand color are defined in `config.toml`.
+The starter responds to `!ping` with a latency embed and `!help` with a module-based, reaction-paginated command guide. The bot needs the Add Reactions and Manage Messages permissions to enable paginator controls. The default prefix, welcome message identity, and brand color are defined in `config.toml`.
 
 ## Configuration
 
