@@ -1,0 +1,62 @@
+import { Events, PermissionFlags, type Client, type Guild, type GuildChannel, type TextChannel } from '@fluxerjs/core';
+import { createEmbed } from '../../../utils/embed.ts';
+
+function createWelcomeEmbed() {
+  return createEmbed({
+    title: 'Thanks for adding Base!',
+    description:
+      'Base is a multipurpose Fluxer bot built to bring useful tools together in one place. New features are added over time through focused modules.\n\n' +
+      '**Get started:** try `!ping` to check the bot and view its connection latency.\n' +
+      '**Commands:** the default prefix is `!`. More commands will arrive as Base grows.',
+  });
+}
+
+function isPublicTextChannel(guild: Guild, channel: GuildChannel): channel is TextChannel {
+  if (!channel.isText() || channel.nsfw) return false;
+
+  const everyone = guild.roles.everyone;
+  if (!everyone?.has(PermissionFlags.ViewChannel)) return false;
+
+  const overwrite = channel.permissionOverwrites.cache.get(guild.id);
+  return !overwrite?.deny.has(PermissionFlags.ViewChannel) || overwrite.allow.has(PermissionFlags.ViewChannel);
+}
+
+export function registerGuildCreateEvent(client: Client): void {
+  client.on(Events.GuildCreate, async (guild) => {
+    const welcome = createWelcomeEmbed();
+
+    try {
+      const owner = await client.users.fetch(guild.ownerId);
+      await owner.send({ embeds: [welcome] });
+      console.info(`Sent the Base welcome DM to the owner of ${guild.name}.`);
+      return;
+    } catch (error) {
+      console.info(`Could not DM the owner of ${guild.name}; trying a public channel.`, error);
+    }
+
+    const generalChannelId = [...guild.channels.values()].find(
+      (channel) => channel.name?.toLowerCase() === 'general',
+    )?.id;
+    const channels = [...guild.channels.values()]
+      .filter((channel) => isPublicTextChannel(guild, channel))
+      .sort((a, b) => {
+        const score = (channelId: string) =>
+          channelId === guild.systemChannelId ? 0 : channelId === generalChannelId ? 1 : 2;
+        return score(a.id) - score(b.id);
+      });
+
+    for (const channel of channels) {
+      try {
+        if (!(await channel.canSend())) continue;
+
+        await channel.send({ embeds: [createWelcomeEmbed()] });
+        console.info(`Sent the Base welcome message to #${channel.name} in ${guild.name}.`);
+        return;
+      } catch (error) {
+        console.warn(`Could not send the Base welcome message to #${channel.name} in ${guild.name}.`, error);
+      }
+    }
+
+    console.warn(`Could not deliver a welcome message in ${guild.name}: no public text channel is available.`);
+  });
+}

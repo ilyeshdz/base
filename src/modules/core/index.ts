@@ -2,6 +2,7 @@ import type { BotModule } from '../../types.ts';
 import { pingCommand } from './commands/ping.ts';
 import { registerMessageCreateEvent } from './events/message-create.ts';
 import { registerReadyEvent } from './events/ready.ts';
+import { registerGuildCreateEvent } from './events/guild-create.ts';
 
 const commands = [pingCommand];
 
@@ -14,5 +15,6 @@ export const coreModule: BotModule = {
 
     registerReadyEvent(client);
     registerMessageCreateEvent(client, commandMap, prefix);
+    registerGuildCreateEvent(client);
   },
 };
