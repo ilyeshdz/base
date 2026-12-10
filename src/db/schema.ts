@@ -1,4 +1,4 @@
-import { integer, pgTable, serial, timestamp, varchar } from 'drizzle-orm/pg-core';
+import { boolean, integer, pgTable, primaryKey, serial, timestamp, varchar } from 'drizzle-orm/pg-core';
 
 export const guildSettings = pgTable('guild_settings', {
   guildId: varchar('guild_id', { length: 20 }).primaryKey(),
@@ -6,6 +6,17 @@ export const guildSettings = pgTable('guild_settings', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const guildModuleSettings = pgTable(
+  'guild_module_settings',
+  {
+    guildId: varchar('guild_id', { length: 20 }).notNull(),
+    moduleName: varchar('module_name', { length: 64 }).notNull(),
+    enabled: boolean('enabled').notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.guildId, table.moduleName] })],
+);
 
 export const moderationCases = pgTable('moderation_cases', {
   id: serial('id').primaryKey(),

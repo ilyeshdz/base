@@ -15,6 +15,13 @@
       "when": 1796896194331,
       "tag": "0001_normal_carmella_unuscione",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796898182509,
+      "tag": "0002_milky_blockbuster",
+      "breakpoints": true
     }
   ]
 }

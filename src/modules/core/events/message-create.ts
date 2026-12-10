@@ -1,4 +1,5 @@
 import { type Client, Events } from '@fluxerjs/core';
+import { isGuildModuleEnabled } from '../../../db/client.ts';
 import type { BotCommand, BotModule } from '../../../types.ts';
 import { createErrorEmbed } from '../../../utils/embed.ts';
 import { logger } from '../../../utils/logger.ts';
@@ -18,6 +19,19 @@ export function registerMessageCreateEvent(
 
     const command = commands.get(name.toLowerCase());
     if (!command) return;
+
+    const owningModule = modules.find((module) => module.commands?.includes(command));
+    if (
+      message.guildId &&
+      owningModule &&
+      owningModule.name !== 'core' &&
+      !isGuildModuleEnabled(message.guildId, owningModule.name)
+    ) {
+      await message.reply(
+        `${owningModule.name[0]?.toUpperCase()}${owningModule.name.slice(1)} is disabled for this server. A server admin can enable it with \`${prefix}modules ${owningModule.name} enable\`.`,
+      );
+      return;
+    }
 
     try {
       await command.execute({ client, message, args, modules });

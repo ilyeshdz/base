@@ -5,3 +5,6 @@ command_prefix = "!"
 
 [branding]
 color = "#C5FA70"
+
+[modules]
+moderation = true

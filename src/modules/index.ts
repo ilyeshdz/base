@@ -1,6 +1,10 @@
+import { config } from '../config.ts';
 import type { BotModule } from '../types.ts';
 import { coreModule } from './core/index.ts';
-import { moderationModule } from './moderation/index.ts';
 
-// Register future modules here. Each module owns its commands and events.
-export const modules: BotModule[] = [coreModule, moderationModule];
+// Core is always loaded; optional modules are imported only when configured.
+const optionalModules: BotModule[] = config.modules.moderation
+  ? [(await import('./moderation/index.ts')).moderationModule]
+  : [];
+
+export const modules: BotModule[] = [coreModule, ...optionalModules];

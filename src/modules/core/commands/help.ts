@@ -1,5 +1,5 @@
 import { config } from '../../../config.ts';
-import { getCommandPrefix } from '../../../db/client.ts';
+import { getCommandPrefix, isGuildModuleEnabled } from '../../../db/client.ts';
 import type { BotCommand, BotModule } from '../../../types.ts';
 import { createEmbed } from '../../../utils/embed.ts';
 
@@ -119,10 +119,13 @@ export const helpCommand: BotCommand = {
   description: 'Browse modules or search for commands.',
   async execute({ message, args, modules }) {
     const prefix = getCommandPrefix(message.guildId);
+    const enabledModules = modules.filter(
+      (module) => module.name === 'core' || !message.guildId || isGuildModuleEnabled(message.guildId, module.name),
+    );
     const [target, ...remainingArgs] = args;
 
     if (!target) {
-      await message.reply({ embeds: [overview(modules, prefix)] });
+      await message.reply({ embeds: [overview(enabledModules, prefix)] });
       return;
     }
 
@@ -133,13 +136,21 @@ export const helpCommand: BotCommand = {
         return;
       }
 
-      await message.reply({ embeds: [searchHelp(modules, prefix, query)] });
+      await message.reply({ embeds: [searchHelp(enabledModules, prefix, query)] });
       return;
     }
 
-    const module = moduleByName(modules, target);
+    const module = moduleByName(enabledModules, target);
     if (module) {
       await message.reply({ embeds: [moduleHelp(module, prefix)] });
+      return;
+    }
+
+    const loadedModule = moduleByName(modules, target);
+    if (loadedModule && loadedModule.name !== 'core') {
+      await message.reply(
+        `${loadedModule.name[0]?.toUpperCase()}${loadedModule.name.slice(1)} is disabled for this server. A server admin can enable it with \`${prefix}modules ${loadedModule.name} enable\`.`,
+      );
       return;
     }
 

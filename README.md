@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ilyeshdz/fluxer-bot/actions/workflows/ci.yml"><img src="https://github.com/ilyeshdz/fluxer-bot/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="https://github.com/ilyeshdz/base/actions/workflows/ci.yml"><img src="https://github.com/ilyeshdz/base/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-43853D" alt="Node.js 22.13 or newer">
   <img src="https://img.shields.io/badge/Fluxer-bot-C5FA70" alt="Fluxer bot">
 </p>
@@ -85,6 +85,8 @@ Commands use the configured server prefix, which defaults to `!`. In the list be
 | Command                                       | What it does                                                    | Permission                         |
 | --------------------------------------------- | --------------------------------------------------------------- | ---------------------------------- |
 | `<prefix>help`                                | Browse available commands or search by name and description     | Everyone                           |
+| `<prefix>modules`                             | View modules loaded for this bot and their server status        | Everyone                           |
+| `<prefix>modules <module> <action>`           | Enable or disable a loaded module for this server               | Manage Guild                       |
 | `<prefix>ping`                                | Check whether Base is responding                                | Everyone                           |
 | `<prefix>setprefix <prefix>`                  | Change the server's command prefix                              | Manage Guild                       |
 | `<prefix>warn @member [reason]`               | Record a warning                                                | Moderate Members                   |
@@ -102,7 +104,7 @@ Member actions also require Base to have the matching server permission and a ro
 
 ## Configuration and data
 
-Edit `config.toml` to set the bot's displayed name, description, default prefix, and embed color. `BOT_CONFIG_FILE` can point to another TOML file. Keep bot tokens and database credentials in environment variables or `.env`, never in TOML or source control.
+Edit `config.toml` to set the bot's displayed name, description, default prefix, embed color, and which optional modules are loaded. For example, `modules.moderation = false` prevents moderation from loading at all; the core module always stays enabled. Loaded modules are enabled by default, and each server's Manage Guild admins can view or toggle them with `!modules`. These runtime settings are stored in PostgreSQL and remain independent between servers. `BOT_CONFIG_FILE` can point to another TOML file. Keep bot tokens and database credentials in environment variables or `.env`, never in TOML or source control.
 
 Drizzle schema definitions live in `src/db/schema.ts`, and SQL migrations live in `drizzle/`. Migrations run automatically at startup. After changing the schema, generate and review a migration with:
 
@@ -110,7 +112,7 @@ Drizzle schema definitions live in `src/db/schema.ts`, and SQL migrations live i
 pnpm db:generate
 ```
 
-The local database URL defaults to the PostgreSQL service in Docker Compose. Prefix settings are stored in `guild_settings`; moderation cases are stored in `moderation_cases`.
+The local database URL defaults to the PostgreSQL service in Docker Compose. Prefix settings are stored in `guild_settings`, module toggles in `guild_module_settings`, and moderation cases in `moderation_cases`.
 
 ## Development checks
 

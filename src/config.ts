@@ -11,6 +11,9 @@ export interface BotConfig {
   branding: {
     color: string;
   };
+  modules: {
+    moderation: boolean;
+  };
 }
 
 function asTable(value: unknown, name: string): Record<string, unknown> {
@@ -43,7 +46,13 @@ function loadConfig(): BotConfig {
 
   const bot = asTable(parsed.bot, 'bot');
   const branding = asTable(parsed.branding, 'branding');
+  const moduleSettings = parsed.modules === undefined ? {} : asTable(parsed.modules, 'modules');
   const color = readString(branding, 'color', 'branding');
+  const moderation = moduleSettings.moderation ?? true;
+
+  if (typeof moderation !== 'boolean') {
+    throw new Error('Configuration value modules.moderation must be a boolean.');
+  }
 
   if (!/^#[\da-fA-F]{6}$/.test(color)) {
     throw new Error('Configuration value branding.color must be a six-digit hex color (for example, #C5FA70).');
@@ -56,6 +65,7 @@ function loadConfig(): BotConfig {
       commandPrefix: readString(bot, 'command_prefix', 'bot'),
     },
     branding: { color },
+    modules: { moderation },
   };
 }
 
