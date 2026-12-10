@@ -15,3 +15,4 @@ color = "#C5FA70"
 moderation = true
 welcome = true
 logs = true
+tickets = true

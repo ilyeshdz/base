@@ -10,8 +10,10 @@ import {
   guildLogSettings,
   guildModuleSettings,
   guildSettings,
+  guildTicketSettings,
   guildWelcomeSettings,
   moderationCases,
+  supportTickets,
 } from './schema.ts';
 
 const databaseUrl = process.env.DATABASE_URL ?? 'postgres://fluxer_bot:fluxer_bot_dev@localhost:5433/fluxer_bot';
@@ -24,7 +26,9 @@ export const db = drizzle({
     guildAutomodSettings,
     guildWelcomeSettings,
     guildLogSettings,
+    guildTicketSettings,
     moderationCases,
+    supportTickets,
   },
 });
 
@@ -257,5 +261,77 @@ export async function getRecentModerationCases(guildId: string, userId: string, 
     .from(moderationCases)
     .where(and(eq(moderationCases.guildId, guildId), eq(moderationCases.userId, userId)))
     .orderBy(desc(moderationCases.id))
+    .limit(limit);
+}
+
+export interface GuildTicketSettings {
+  categoryId: string | null;
+  staffRoleId: string | null;
+}
+
+export async function getGuildTicketSettings(guildId: string): Promise<GuildTicketSettings> {
+  const [settings] = await db
+    .select({ categoryId: guildTicketSettings.categoryId, staffRoleId: guildTicketSettings.staffRoleId })
+    .from(guildTicketSettings)
+    .where(eq(guildTicketSettings.guildId, guildId));
+  return settings ?? { categoryId: null, staffRoleId: null };
+}
+
+export async function saveGuildTicketSettings(guildId: string, settings: GuildTicketSettings): Promise<void> {
+  const updatedAt = new Date();
+  await db
+    .insert(guildTicketSettings)
+    .values({ guildId, ...settings, updatedAt })
+    .onConflictDoUpdate({
+      target: guildTicketSettings.guildId,
+      set: { ...settings, updatedAt },
+    });
+}
+
+export async function getOpenSupportTicket(guildId: string, userId: string) {
+  const [ticket] = await db
+    .select()
+    .from(supportTickets)
+    .where(
+      and(eq(supportTickets.guildId, guildId), eq(supportTickets.userId, userId), eq(supportTickets.status, 'open')),
+    )
+    .orderBy(desc(supportTickets.id))
+    .limit(1);
+  return ticket;
+}
+
+export async function getSupportTicketByChannel(channelId: string) {
+  const [ticket] = await db
+    .select()
+    .from(supportTickets)
+    .where(and(eq(supportTickets.channelId, channelId), eq(supportTickets.status, 'open')))
+    .limit(1);
+  return ticket;
+}
+
+export async function createSupportTicket(entry: {
+  guildId: string;
+  channelId: string;
+  userId: string;
+  reason: string;
+}): Promise<void> {
+  await db.insert(supportTickets).values({ ...entry, status: 'open' });
+}
+
+export async function closeSupportTicket(channelId: string): Promise<boolean> {
+  const [ticket] = await db
+    .update(supportTickets)
+    .set({ status: 'closed', closedAt: new Date() })
+    .where(and(eq(supportTickets.channelId, channelId), eq(supportTickets.status, 'open')))
+    .returning({ id: supportTickets.id });
+  return ticket !== undefined;
+}
+
+export async function getOpenSupportTickets(guildId: string, limit = 20) {
+  return db
+    .select()
+    .from(supportTickets)
+    .where(and(eq(supportTickets.guildId, guildId), eq(supportTickets.status, 'open')))
+    .orderBy(desc(supportTickets.id))
     .limit(limit);
 }
