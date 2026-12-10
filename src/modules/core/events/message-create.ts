@@ -1,6 +1,7 @@
 import { Events, type Client } from '@fluxerjs/core';
 import type { BotCommand, BotModule } from '../../../types.ts';
 import { logger } from '../../../utils/logger.ts';
+import { createErrorEmbed } from '../../../utils/embed.ts';
 
 export function registerMessageCreateEvent(
   client: Client,
@@ -22,7 +23,7 @@ export function registerMessageCreateEvent(
       await command.execute({ client, message, args, modules });
     } catch (error) {
       logger.error({ err: error, commandName: name, guildId: message.guildId }, 'Command failed');
-      await message.reply('Something went wrong while running that command.');
+      await message.reply({ embeds: [createErrorEmbed('Something went wrong while running that command. Please try again, or contact a moderator if the problem continues.', 'Command failed')] });
     }
   });
 }

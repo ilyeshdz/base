@@ -65,3 +65,9 @@ The repository contains no bot token. `.env.example` has only a placeholder, and
 Modules are listed in `src/modules/index.ts`. Each module can export commands and register its own events. The initial `core` module demonstrates both: its command handlers live under `src/modules/core/commands`, and its event handlers live under `src/modules/core/events`.
 
 To add a module, create a directory under `src/modules`, export a `BotModule`, and add it to the module registry. Commands receive the Fluxer client, the triggering message, and parsed arguments.
+
+## Moderation
+
+The `moderation` module provides manual, server-scoped actions and stores each action in `moderation_cases` for later review. It includes `warn`, `timeout`, `untimeout`, `kick`, `ban`, `unban`, `purge`, `case`, and `modhistory`. Member targets must be mentions or numeric IDs; `ban` also supports users who have already left when given their ID. Reasons are optional and limited to 500 characters. Timeouts accept `s`, `m`, `h`, or `d` durations up to 28 days. Purge accepts 1–100 recent messages and requires Manage Messages both for the moderator and the bot in that channel.
+
+Each command checks the moderator's required server permission. The bot also checks its required server permission for kick, ban, unban, and purge, while Fluxer's member hierarchy checks prevent actions against members above the bot. Warning records are informational and do not automatically notify or restrict the member. Case lookup and history are visible only to members with Moderate Members. The module does not apply automatic content rules; those need explicit server policy and review behavior before they can safely be enabled.

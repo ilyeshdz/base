@@ -8,6 +8,13 @@
       "when": 1796895074010,
       "tag": "0000_initial_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796896194331,
+      "tag": "0001_normal_carmella_unuscione",
+      "breakpoints": true
     }
   ]
 }

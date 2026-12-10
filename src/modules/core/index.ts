@@ -13,7 +13,9 @@ export const coreModule: BotModule = {
   name: 'core',
   commands,
   registerEvents(client, modules) {
-    const commandMap = new Map(commands.map((command) => [command.name, command]));
+    const commandMap = new Map(
+      modules.flatMap((module) => module.commands ?? []).map((command) => [command.name, command]),
+    );
 
     registerReadyEvent(client);
     registerMessageCreateEvent(client, commandMap, getCommandPrefix, modules);

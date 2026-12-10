@@ -1,14 +1,14 @@
-import { eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
 import { resolve } from 'node:path';
 import { config } from '../config.ts';
-import { guildSettings } from './schema.ts';
+import { guildSettings, moderationCases } from './schema.ts';
 
 const databaseUrl = process.env.DATABASE_URL ?? 'postgres://fluxer_bot:fluxer_bot_dev@localhost:5433/fluxer_bot';
 const client = postgres(databaseUrl, { max: 10 });
-export const db = drizzle({ client, schema: { guildSettings } });
+export const db = drizzle({ client, schema: { guildSettings, moderationCases } });
 
 const prefixByGuild = new Map<string, string>();
 
@@ -34,4 +34,32 @@ export async function setGuildCommandPrefix(guildId: string, commandPrefix: stri
     });
 
   prefixByGuild.set(guildId, commandPrefix);
+}
+
+export interface NewModerationCase {
+  guildId: string;
+  userId?: string | null;
+  moderatorId: string;
+  action: string;
+  reason: string;
+  durationMs?: number | null;
+}
+
+export async function createModerationCase(entry: NewModerationCase): Promise<number> {
+  const [created] = await db.insert(moderationCases).values(entry).returning({ id: moderationCases.id });
+  if (!created) throw new Error('The moderation case could not be saved.');
+  return created.id;
+}
+
+export async function getModerationCase(guildId: string, id: number) {
+  const [entry] = await db.select().from(moderationCases)
+    .where(and(eq(moderationCases.guildId, guildId), eq(moderationCases.id, id)));
+  return entry;
+}
+
+export async function getRecentModerationCases(guildId: string, userId: string, limit = 5) {
+  return db.select().from(moderationCases)
+    .where(and(eq(moderationCases.guildId, guildId), eq(moderationCases.userId, userId)))
+    .orderBy(desc(moderationCases.id))
+    .limit(limit);
 }
