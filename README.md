@@ -25,6 +25,7 @@ Base brings practical tools for running a Fluxer community together in one bot. 
 - **Automod:** optional, per-server blocked-term filtering with custom terms and an attributed English starter preset.
 - **Welcome:** branded, per-server arrival and departure messages with editable templates.
 - **Logs:** selectable server event logs sent to a private channel you choose.
+- **Support tickets:** private member and staff channels with persistent open and close tracking.
 - **Server settings:** per-server command prefix and bot identity configuration.
 - **Modular foundation:** commands and events are organized into modules that can grow independently.
 - **Persistent settings:** PostgreSQL stores server configuration and moderation cases.
@@ -85,37 +86,42 @@ pnpm start
 
 Commands use the configured server prefix, which defaults to `!`. In the list below, replace `<prefix>` with that value.
 
-| Command                                       | What it does                                                    | Permission                         |
-| --------------------------------------------- | --------------------------------------------------------------- | ---------------------------------- |
-| `<prefix>help`                                | Browse available commands or search by name and description     | Everyone                           |
-| `<prefix>modules`                             | View modules loaded for this bot and their server status        | Everyone                           |
-| `<prefix>modules <module> <action>`           | Enable or disable a loaded module for this server               | Manage Guild                       |
-| `<prefix>ping`                                | Check whether Base is responding                                | Everyone                           |
-| `<prefix>setprefix <prefix>`                  | Change the server's command prefix                              | Manage Guild                       |
-| `<prefix>warn @member [reason]`               | Record a warning                                                | Moderate Members                   |
-| `<prefix>timeout @member <duration> [reason]` | Temporarily restrict a member (`1s`–`28d`)                      | Moderate Members                   |
-| `<prefix>untimeout @member [reason]`          | Remove a member's timeout                                       | Moderate Members                   |
-| `<prefix>kick @member [reason]`               | Remove a member from the server                                 | Kick Members                       |
-| `<prefix>ban @member [reason]`                | Ban a member; a user ID also works if they have left            | Ban Members                        |
-| `<prefix>unban <user ID> [reason]`            | Remove a ban                                                    | Ban Members                        |
-| `<prefix>purge <1–100>`                       | Delete recent messages in the current channel                   | Manage Messages                    |
-| `<prefix>automod [status]`                    | View automatic moderation settings                              | Manage Guild                       |
-| `<prefix>automod <action>…`                   | Enable, disable, choose a preset, or edit blocked terms         | Manage Guild                       |
-| `<prefix>welcome [status]`                    | View welcome and goodbye message settings                       | Manage Guild                       |
-| `<prefix>welcome channel #channel`            | Choose where arrival messages are sent                          | Manage Guild                       |
-| `<prefix>welcome goodbye #channel`            | Choose where departure messages are sent                        | Manage Guild                       |
-| `<prefix>welcome message <kind> <text>`       | Customize an arrival or departure message                       | Manage Guild                       |
-| `<prefix>welcome preview <kind>`              | Preview a configured message                                    | Manage Guild                       |
-| `<prefix>welcome disable <kind\|all>`         | Turn off arrival and/or departure messages                      | Manage Guild                       |
-| `<prefix>logs [status]`                       | View the configured log channel and categories                  | Manage Guild                       |
-| `<prefix>logs channel #channel`               | Choose the channel for server logs                              | Manage Guild                       |
-| `<prefix>logs events`                         | List enabled log categories                                     | Manage Guild                       |
-| `<prefix>logs event <category> <on\|off>`     | Toggle a category                                               | Manage Guild                       |
-| `<prefix>logs test`                           | Send a test entry to the log channel                            | Manage Guild                       |
-| `<prefix>logs disable`                        | Pause event logging                                             | Manage Guild                       |
-| `<prefix>case @member`                        | View your own recent cases, or another member's with permission | Moderate Members for other members |
-| `<prefix>case <case number>`                  | View one moderation case                                        | Moderate Members                   |
-| `<prefix>modhistory @member`                  | View recent cases for a member                                  | Moderate Members for other members |
+| Command                                        | What it does                                                    | Permission                         |
+| ---------------------------------------------- | --------------------------------------------------------------- | ---------------------------------- |
+| `<prefix>help`                                 | Browse available commands or search by name and description     | Everyone                           |
+| `<prefix>modules`                              | View modules loaded for this bot and their server status        | Everyone                           |
+| `<prefix>modules <module> <action>`            | Enable or disable a loaded module for this server               | Manage Guild                       |
+| `<prefix>ping`                                 | Check whether Base is responding                                | Everyone                           |
+| `<prefix>setprefix <prefix>`                   | Change the server's command prefix                              | Manage Guild                       |
+| `<prefix>warn @member [reason]`                | Record a warning                                                | Moderate Members                   |
+| `<prefix>timeout @member <duration> [reason]`  | Temporarily restrict a member (`1s`–`28d`)                      | Moderate Members                   |
+| `<prefix>untimeout @member [reason]`           | Remove a member's timeout                                       | Moderate Members                   |
+| `<prefix>kick @member [reason]`                | Remove a member from the server                                 | Kick Members                       |
+| `<prefix>ban @member [reason]`                 | Ban a member; a user ID also works if they have left            | Ban Members                        |
+| `<prefix>unban <user ID> [reason]`             | Remove a ban                                                    | Ban Members                        |
+| `<prefix>purge <1–100>`                        | Delete recent messages in the current channel                   | Manage Messages                    |
+| `<prefix>automod [status]`                     | View automatic moderation settings                              | Manage Guild                       |
+| `<prefix>automod <action>…`                    | Enable, disable, choose a preset, or edit blocked terms         | Manage Guild                       |
+| `<prefix>welcome [status]`                     | View welcome and goodbye message settings                       | Manage Guild                       |
+| `<prefix>welcome channel #channel`             | Choose where arrival messages are sent                          | Manage Guild                       |
+| `<prefix>welcome goodbye #channel`             | Choose where departure messages are sent                        | Manage Guild                       |
+| `<prefix>welcome message <kind> <text>`        | Customize an arrival or departure message                       | Manage Guild                       |
+| `<prefix>welcome preview <kind>`               | Preview a configured message                                    | Manage Guild                       |
+| `<prefix>welcome disable <kind\|all>`          | Turn off arrival and/or departure messages                      | Manage Guild                       |
+| `<prefix>logs [status]`                        | View the configured log channel and categories                  | Manage Guild                       |
+| `<prefix>logs channel #channel`                | Choose the channel for server logs                              | Manage Guild                       |
+| `<prefix>logs events`                          | List enabled log categories                                     | Manage Guild                       |
+| `<prefix>logs event <category> <on\|off>`      | Toggle a category                                               | Manage Guild                       |
+| `<prefix>logs test`                            | Send a test entry to the log channel                            | Manage Guild                       |
+| `<prefix>logs disable`                         | Pause event logging                                             | Manage Guild                       |
+| `<prefix>ticket setup <category> <staff role>` | Choose where tickets live and who can access them               | Manage Guild                       |
+| `<prefix>ticket panel`                         | Post a branded support panel in the current channel             | Manage Guild                       |
+| `<prefix>ticket open [reason]`                 | Create a private support channel                                | Everyone                           |
+| `<prefix>ticket close`                         | Close a ticket from inside its channel                          | Ticket owner or support staff      |
+| `<prefix>ticket list`                          | View the latest open tickets                                    | Support staff                      |
+| `<prefix>case @member`                         | View your own recent cases, or another member's with permission | Moderate Members for other members |
+| `<prefix>case <case number>`                   | View one moderation case                                        | Moderate Members                   |
+| `<prefix>modhistory @member`                   | View recent cases for a member                                  | Moderate Members for other members |
 
 Member actions also require Base to have the matching server permission and a role high enough to act on the target. Case history is private to the server and only visible to the member themselves or moderators with the required permission. Warnings are informational records; they do not automatically notify or restrict a member.
 
@@ -124,6 +130,8 @@ Automod is disabled by default. It checks new and edited messages, deletes match
 Welcome is enabled as a module, but arrival and departure announcements remain off until a server admin chooses their channels. Use `welcome channel #channel` and `welcome goodbye #channel` to configure them independently. Templates can use `{mention}`, `{username}`, `{server}`, and `{member_count}`; only `{mention}` in a welcome message can ping the joining member. Use `welcome message welcome default` or `welcome message goodbye default` to restore Base's lime-branded defaults, `welcome preview <welcome|goodbye>` to inspect a message, or `welcome disable <welcome|goodbye|all>` to stop announcements. The bot skips bot accounts and never parses user-supplied mass mentions. Set `modules.welcome = false` in `config.toml` to prevent this module from loading; server admins can also toggle it with `!modules welcome enable|disable`.
 
 Logs are paused until a server admin sets a destination with `logs channel #channel`. The default categories cover message edits/deletions, member joins/leaves/profile and role changes, channel changes, role changes, and bans/unbans. Use `logs event <category> <on|off>` to control them independently. Message logs include available cached text to help moderators review edits and deletions; they are sent only to the channel the admin selects, are not stored in Base's database, and disable mass mentions. Choose a private channel with access limited to your moderation team. Use `logs test` to verify delivery and `logs disable` to pause logging without losing your settings. Set `modules.logs = false` to omit the module at startup.
+
+Tickets are enabled as a module. A server admin runs `ticket setup <category> <staff role>` with a category and role mention or ID, then `ticket panel` to post the support instructions. Members run `ticket open [reason]` to create a private channel visible only to them and the configured support role. The bot tracks open tickets in PostgreSQL, limits each member to one open ticket per server, and lets the owner or staff close it with `ticket close` from inside the channel. Staff can review the latest open tickets with `ticket list`. Use `modules.tickets = false` to prevent this module from loading at startup.
 
 For example, configure and enable the starter preset with the server's prefix:
 
@@ -145,7 +153,7 @@ Drizzle schema definitions live in `src/db/schema.ts`, and SQL migrations live i
 pnpm db:generate
 ```
 
-The local database URL defaults to the PostgreSQL service in Docker Compose. Prefix settings are stored in `guild_settings`, module toggles in `guild_module_settings`, automod settings in `guild_automod_settings`, welcome settings in `guild_welcome_settings`, log settings in `guild_log_settings`, and moderation cases in `moderation_cases`.
+The local database URL defaults to the PostgreSQL service in Docker Compose. Prefix settings are stored in `guild_settings`, module toggles in `guild_module_settings`, automod settings in `guild_automod_settings`, welcome settings in `guild_welcome_settings`, log settings in `guild_log_settings`, ticket configuration and history in `guild_ticket_settings` and `support_tickets`, and moderation cases in `moderation_cases`.
 
 ## Development checks
 
@@ -168,6 +176,7 @@ src/
     moderation/        Moderation commands and reusable utilities
     welcome/           Configurable member arrival and departure messages
     logs/               Configurable server event logs
+    tickets/            Private, database-backed support tickets
   utils/               Shared bot helpers
 drizzle/               Database migrations
 ```
