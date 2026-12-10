@@ -22,6 +22,7 @@ Base brings practical tools for running a Fluxer community together in one bot. 
 ## Features
 
 - **Moderation:** warnings, timeouts, kick and ban actions, message cleanup, and a searchable case history.
+- **Automod:** optional, per-server blocked-term filtering with custom terms and an attributed English starter preset.
 - **Server settings:** per-server command prefix and bot identity configuration.
 - **Modular foundation:** commands and events are organized into modules that can grow independently.
 - **Persistent settings:** PostgreSQL stores server configuration and moderation cases.
@@ -96,15 +97,29 @@ Commands use the configured server prefix, which defaults to `!`. In the list be
 | `<prefix>ban @member [reason]`                | Ban a member; a user ID also works if they have left            | Ban Members                        |
 | `<prefix>unban <user ID> [reason]`            | Remove a ban                                                    | Ban Members                        |
 | `<prefix>purge <1–100>`                       | Delete recent messages in the current channel                   | Manage Messages                    |
+| `<prefix>automod [status]`                    | View automatic moderation settings                              | Manage Guild                       |
+| `<prefix>automod <action>…`                   | Enable, disable, choose a preset, or edit blocked terms         | Manage Guild                       |
 | `<prefix>case @member`                        | View your own recent cases, or another member's with permission | Moderate Members for other members |
 | `<prefix>case <case number>`                  | View one moderation case                                        | Moderate Members                   |
 | `<prefix>modhistory @member`                  | View recent cases for a member                                  | Moderate Members for other members |
 
 Member actions also require Base to have the matching server permission and a role high enough to act on the target. Case history is private to the server and only visible to the member themselves or moderators with the required permission. Warnings are informational records; they do not automatically notify or restrict a member.
 
+Automod is disabled by default. It checks new and edited messages, deletes matches, and adds a case to moderation history with the matched configured term; it does not save the message body. Members with Manage Messages are exempt. The optional `starter-en` preset is a broad, subjective English word list, so review it and add exceptions with `automod allow add <term>` before enabling it. See the [preset attribution and license](src/modules/moderation/presets/README.md).
+
+For example, configure and enable the starter preset with the server's prefix:
+
+```text
+<prefix>automod preset starter-en
+<prefix>automod allow add <term>
+<prefix>automod enable
+```
+
+Use `<prefix>automod block add <term>` for community-specific rules, `<prefix>automod allow list` to review exceptions, and `<prefix>automod disable` to pause filtering. Custom term lists are limited to 100 entries each; terms and phrases are matched as whole words after Unicode normalization.
+
 ## Configuration and data
 
-Edit `config.toml` to set the bot's displayed name, description, default prefix, embed color, and which optional modules are loaded. For example, `modules.moderation = false` prevents moderation from loading at all; the core module always stays enabled. Loaded modules are enabled by default, and each server's Manage Guild admins can view or toggle them with `!modules`. These runtime settings are stored in PostgreSQL and remain independent between servers. `BOT_CONFIG_FILE` can point to another TOML file. Keep bot tokens and database credentials in environment variables or `.env`, never in TOML or source control.
+Edit `config.toml` to set the bot's displayed name, description, default prefix, embed color, presence, and which optional modules are loaded. The `[presence]` section controls the online status, activity type, and activity text. Its default displays “Watching over N servers”; use `{servers}` in `activity_text` to insert the current server count with singular/plural wording. Supported activity types are `playing`, `streaming`, `listening`, `watching`, and `competing`. For example, `modules.moderation = false` prevents moderation from loading at all; the core module always stays enabled. Loaded modules are enabled by default, and each server's Manage Guild admins can view or toggle them with `!modules`. These runtime settings are stored in PostgreSQL and remain independent between servers. `BOT_CONFIG_FILE` can point to another TOML file. Keep bot tokens and database credentials in environment variables or `.env`, never in TOML or source control.
 
 Drizzle schema definitions live in `src/db/schema.ts`, and SQL migrations live in `drizzle/`. Migrations run automatically at startup. After changing the schema, generate and review a migration with:
 
@@ -112,7 +127,7 @@ Drizzle schema definitions live in `src/db/schema.ts`, and SQL migrations live i
 pnpm db:generate
 ```
 
-The local database URL defaults to the PostgreSQL service in Docker Compose. Prefix settings are stored in `guild_settings`, module toggles in `guild_module_settings`, and moderation cases in `moderation_cases`.
+The local database URL defaults to the PostgreSQL service in Docker Compose. Prefix settings are stored in `guild_settings`, module toggles in `guild_module_settings`, automod settings in `guild_automod_settings`, and moderation cases in `moderation_cases`.
 
 ## Development checks
 

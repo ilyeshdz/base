@@ -1,6 +1,7 @@
 import { Client, Events } from '@fluxerjs/core';
 import { initializeDatabase } from './db/client.ts';
 import { modules } from './modules/index.ts';
+import { registerPresenceEvents } from './presence.ts';
 import { logger } from './utils/logger.ts';
 
 const token = process.env.FLUXER_BOT_TOKEN;
@@ -9,6 +10,7 @@ if (!token) {
 }
 
 const client = new Client();
+registerPresenceEvents(client);
 
 await initializeDatabase();
 logger.info('Database initialized');

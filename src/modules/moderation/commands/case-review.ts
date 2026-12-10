@@ -28,7 +28,10 @@ export const caseCommand: BotCommand = {
         await replyModerationInfo(context, 'No cases yet', `There are no moderation cases for <@${targetId}>.`);
         return;
       }
-      const lines = entries.map((entry) => `#${entry.id} ${entry.action} — ${entry.reason}`);
+      const lines = entries.map(
+        (entry) =>
+          `#${entry.id} ${entry.action}${entry.matchedTerm ? ` — matched “${entry.matchedTerm.replace(/\s+/gu, ' ')}”` : ''} — ${entry.reason}`,
+      );
       await context.message.reply({
         embeds: [
           createEmbed({
@@ -70,6 +73,9 @@ export const caseCommand: BotCommand = {
       { name: 'Action', value: entry.action, inline: true },
       { name: 'Member', value: entry.userId ? `<@${entry.userId}>` : 'Channel action', inline: true },
       { name: 'Moderator', value: `<@${entry.moderatorId}>`, inline: true },
+      ...(entry.matchedTerm
+        ? [{ name: 'Matched term', value: `||${entry.matchedTerm.replace(/\|/gu, '\\|')}||` }]
+        : []),
       ...(entry.durationMs
         ? [{ name: 'Duration', value: `${Math.round(entry.durationMs / 60_000)} minutes`, inline: true }]
         : []),
@@ -104,7 +110,10 @@ export const historyCommand: BotCommand = {
       await replyModerationInfo(context, 'No cases yet', `There are no moderation cases for <@${userId}>.`);
       return;
     }
-    const lines = entries.map((entry) => `#${entry.id} ${entry.action} — ${entry.reason}`);
+    const lines = entries.map(
+      (entry) =>
+        `#${entry.id} ${entry.action}${entry.matchedTerm ? ` — matched “${entry.matchedTerm.replace(/\s+/gu, ' ')}”` : ''} — ${entry.reason}`,
+    );
     await context.message.reply({
       embeds: [
         createEmbed({

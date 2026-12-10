@@ -1,4 +1,6 @@
-import { boolean, integer, pgTable, primaryKey, serial, timestamp, varchar } from 'drizzle-orm/pg-core';
+import { boolean, integer, jsonb, pgTable, primaryKey, serial, timestamp, varchar } from 'drizzle-orm/pg-core';
+
+export type AutomodPreset = 'none' | 'starter-en';
 
 export const guildSettings = pgTable('guild_settings', {
   guildId: varchar('guild_id', { length: 20 }).primaryKey(),
@@ -25,6 +27,16 @@ export const moderationCases = pgTable('moderation_cases', {
   moderatorId: varchar('moderator_id', { length: 20 }).notNull(),
   action: varchar('action', { length: 16 }).notNull(),
   reason: varchar('reason', { length: 500 }).notNull(),
+  matchedTerm: varchar('matched_term', { length: 100 }),
   durationMs: integer('duration_ms'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const guildAutomodSettings = pgTable('guild_automod_settings', {
+  guildId: varchar('guild_id', { length: 20 }).primaryKey(),
+  enabled: boolean('enabled').notNull(),
+  preset: varchar('preset', { length: 32 }).$type<AutomodPreset>().notNull(),
+  blockedTerms: jsonb('blocked_terms').$type<string[]>().notNull(),
+  allowedTerms: jsonb('allowed_terms').$type<string[]>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });

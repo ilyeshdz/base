@@ -4,14 +4,33 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
 import { config } from '../config.ts';
-import { guildModuleSettings, guildSettings, moderationCases } from './schema.ts';
+import type { AutomodPreset } from './schema.ts';
+import { guildAutomodSettings, guildModuleSettings, guildSettings, moderationCases } from './schema.ts';
 
 const databaseUrl = process.env.DATABASE_URL ?? 'postgres://fluxer_bot:fluxer_bot_dev@localhost:5433/fluxer_bot';
 const client = postgres(databaseUrl, { max: 10 });
-export const db = drizzle({ client, schema: { guildSettings, guildModuleSettings, moderationCases } });
+export const db = drizzle({
+  client,
+  schema: { guildSettings, guildModuleSettings, guildAutomodSettings, moderationCases },
+});
 
 const prefixByGuild = new Map<string, string>();
 const moduleEnabledByGuild = new Map<string, Map<string, boolean>>();
+const automodSettingsByGuild = new Map<string, GuildAutomodSettings>();
+
+export interface GuildAutomodSettings {
+  enabled: boolean;
+  preset: AutomodPreset;
+  blockedTerms: string[];
+  allowedTerms: string[];
+}
+
+const defaultAutomodSettings: GuildAutomodSettings = {
+  enabled: false,
+  preset: 'none',
+  blockedTerms: [],
+  allowedTerms: [],
+};
 
 export async function initializeDatabase(): Promise<void> {
   await migrate(db, { migrationsFolder: resolve(process.cwd(), 'drizzle') });
@@ -24,6 +43,16 @@ export async function initializeDatabase(): Promise<void> {
     const settings = moduleEnabledByGuild.get(row.guildId) ?? new Map<string, boolean>();
     settings.set(row.moduleName, row.enabled);
     moduleEnabledByGuild.set(row.guildId, settings);
+  }
+
+  const automodRows = await db.select().from(guildAutomodSettings);
+  for (const row of automodRows) {
+    automodSettingsByGuild.set(row.guildId, {
+      enabled: row.enabled,
+      preset: row.preset === 'starter-en' ? 'starter-en' : 'none',
+      blockedTerms: row.blockedTerms,
+      allowedTerms: row.allowedTerms,
+    });
   }
 }
 
@@ -60,12 +89,53 @@ export async function setGuildModuleEnabled(guildId: string, moduleName: string,
   moduleEnabledByGuild.set(guildId, settings);
 }
 
+export function getGuildAutomodSettings(guildId: string): GuildAutomodSettings {
+  const settings = automodSettingsByGuild.get(guildId) ?? defaultAutomodSettings;
+  return {
+    ...settings,
+    blockedTerms: [...settings.blockedTerms],
+    allowedTerms: [...settings.allowedTerms],
+  };
+}
+
+export async function saveGuildAutomodSettings(guildId: string, settings: GuildAutomodSettings): Promise<void> {
+  const updatedAt = new Date();
+  const saved = {
+    ...settings,
+    blockedTerms: [...settings.blockedTerms],
+    allowedTerms: [...settings.allowedTerms],
+    updatedAt,
+  };
+
+  await db
+    .insert(guildAutomodSettings)
+    .values({ guildId, ...saved })
+    .onConflictDoUpdate({
+      target: guildAutomodSettings.guildId,
+      set: {
+        enabled: saved.enabled,
+        preset: saved.preset,
+        blockedTerms: saved.blockedTerms,
+        allowedTerms: saved.allowedTerms,
+        updatedAt,
+      },
+    });
+
+  automodSettingsByGuild.set(guildId, {
+    enabled: saved.enabled,
+    preset: saved.preset,
+    blockedTerms: saved.blockedTerms,
+    allowedTerms: saved.allowedTerms,
+  });
+}
+
 export interface NewModerationCase {
   guildId: string;
   userId?: string | null;
   moderatorId: string;
   action: string;
   reason: string;
+  matchedTerm?: string | null;
   durationMs?: number | null;
 }
 

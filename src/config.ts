@@ -8,6 +8,11 @@ export interface BotConfig {
     description: string;
     commandPrefix: string;
   };
+  presence: {
+    status: 'online' | 'idle' | 'dnd' | 'invisible';
+    activityType: 'playing' | 'streaming' | 'listening' | 'watching' | 'competing';
+    activityText: string;
+  };
   branding: {
     color: string;
   };
@@ -33,6 +38,15 @@ function readString(table: Record<string, unknown>, key: string, section: string
   return value.trim();
 }
 
+function readOptionalString(table: Record<string, unknown>, key: string, section: string, fallback: string): string {
+  const value = table[key];
+  if (value === undefined) return fallback;
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new Error(`Configuration value ${section}.${key} must be a non-empty string.`);
+  }
+  return value.trim();
+}
+
 function loadConfig(): BotConfig {
   const configPath = resolve(process.env.BOT_CONFIG_FILE ?? 'config.toml');
   let parsed: Record<string, unknown>;
@@ -47,6 +61,7 @@ function loadConfig(): BotConfig {
   const bot = asTable(parsed.bot, 'bot');
   const branding = asTable(parsed.branding, 'branding');
   const moduleSettings = parsed.modules === undefined ? {} : asTable(parsed.modules, 'modules');
+  const presenceSettings = parsed.presence === undefined ? {} : asTable(parsed.presence, 'presence');
   const color = readString(branding, 'color', 'branding');
   const moderation = moduleSettings.moderation ?? true;
 
@@ -58,11 +73,27 @@ function loadConfig(): BotConfig {
     throw new Error('Configuration value branding.color must be a six-digit hex color (for example, #C5FA70).');
   }
 
+  const presenceStatus = readOptionalString(presenceSettings, 'status', 'presence', 'online');
+  if (!['online', 'idle', 'dnd', 'invisible'].includes(presenceStatus)) {
+    throw new Error('Configuration value presence.status must be online, idle, dnd, or invisible.');
+  }
+  const activityType = readOptionalString(presenceSettings, 'activity_type', 'presence', 'watching');
+  if (!['playing', 'streaming', 'listening', 'watching', 'competing'].includes(activityType)) {
+    throw new Error(
+      'Configuration value presence.activity_type must be playing, streaming, listening, watching, or competing.',
+    );
+  }
+
   return {
     bot: {
       name: readString(bot, 'name', 'bot'),
       description: readString(bot, 'description', 'bot'),
       commandPrefix: readString(bot, 'command_prefix', 'bot'),
+    },
+    presence: {
+      status: presenceStatus as BotConfig['presence']['status'],
+      activityType: activityType as BotConfig['presence']['activityType'],
+      activityText: readOptionalString(presenceSettings, 'activity_text', 'presence', 'over {servers}'),
     },
     branding: { color },
     modules: { moderation },

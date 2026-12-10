@@ -7,6 +7,7 @@ const permissionNames: Record<string, string> = {
   KickMembers: 'Kick Members',
   BanMembers: 'Ban Members',
   ManageMessages: 'Manage Messages',
+  ManageGuild: 'Manage Guild',
 };
 
 function permissionName(permission: string): string {

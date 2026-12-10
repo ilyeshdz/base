@@ -1,0 +1,1 @@
+ALTER TABLE "moderation_cases" ADD COLUMN "matched_term" varchar(100);
