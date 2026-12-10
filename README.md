@@ -23,6 +23,7 @@ Base brings practical tools for running a Fluxer community together in one bot. 
 
 - **Moderation:** warnings, timeouts, kick and ban actions, message cleanup, and a searchable case history.
 - **Automod:** optional, per-server blocked-term filtering with custom terms and an attributed English starter preset.
+- **Welcome:** branded, per-server arrival and departure messages with editable templates.
 - **Server settings:** per-server command prefix and bot identity configuration.
 - **Modular foundation:** commands and events are organized into modules that can grow independently.
 - **Persistent settings:** PostgreSQL stores server configuration and moderation cases.
@@ -99,6 +100,12 @@ Commands use the configured server prefix, which defaults to `!`. In the list be
 | `<prefix>purge <1–100>`                       | Delete recent messages in the current channel                   | Manage Messages                    |
 | `<prefix>automod [status]`                    | View automatic moderation settings                              | Manage Guild                       |
 | `<prefix>automod <action>…`                   | Enable, disable, choose a preset, or edit blocked terms         | Manage Guild                       |
+| `<prefix>welcome [status]`                    | View welcome and goodbye message settings                       | Manage Guild                       |
+| `<prefix>welcome channel #channel`            | Choose where arrival messages are sent                          | Manage Guild                       |
+| `<prefix>welcome goodbye #channel`            | Choose where departure messages are sent                        | Manage Guild                       |
+| `<prefix>welcome message <kind> <text>`       | Customize an arrival or departure message                       | Manage Guild                       |
+| `<prefix>welcome preview <kind>`              | Preview a configured message                                    | Manage Guild                       |
+| `<prefix>welcome disable <kind\|all>`         | Turn off arrival and/or departure messages                      | Manage Guild                       |
 | `<prefix>case @member`                        | View your own recent cases, or another member's with permission | Moderate Members for other members |
 | `<prefix>case <case number>`                  | View one moderation case                                        | Moderate Members                   |
 | `<prefix>modhistory @member`                  | View recent cases for a member                                  | Moderate Members for other members |
@@ -106,6 +113,8 @@ Commands use the configured server prefix, which defaults to `!`. In the list be
 Member actions also require Base to have the matching server permission and a role high enough to act on the target. Case history is private to the server and only visible to the member themselves or moderators with the required permission. Warnings are informational records; they do not automatically notify or restrict a member.
 
 Automod is disabled by default. It checks new and edited messages, deletes matches, and adds a case to moderation history with the matched configured term; it does not save the message body. Members with Manage Messages are exempt. The optional `starter-en` preset is a broad, subjective English word list, so review it and add exceptions with `automod allow add <term>` before enabling it. See the [preset attribution and license](src/modules/moderation/presets/README.md).
+
+Welcome is enabled as a module, but arrival and departure announcements remain off until a server admin chooses their channels. Use `welcome channel #channel` and `welcome goodbye #channel` to configure them independently. Templates can use `{mention}`, `{username}`, `{server}`, and `{member_count}`; only `{mention}` in a welcome message can ping the joining member. Use `welcome message welcome default` or `welcome message goodbye default` to restore Base's lime-branded defaults, `welcome preview <welcome|goodbye>` to inspect a message, or `welcome disable <welcome|goodbye|all>` to stop announcements. The bot skips bot accounts and never parses user-supplied mass mentions. Set `modules.welcome = false` in `config.toml` to prevent this module from loading; server admins can also toggle it with `!modules welcome enable|disable`.
 
 For example, configure and enable the starter preset with the server's prefix:
 
@@ -127,7 +136,7 @@ Drizzle schema definitions live in `src/db/schema.ts`, and SQL migrations live i
 pnpm db:generate
 ```
 
-The local database URL defaults to the PostgreSQL service in Docker Compose. Prefix settings are stored in `guild_settings`, module toggles in `guild_module_settings`, automod settings in `guild_automod_settings`, and moderation cases in `moderation_cases`.
+The local database URL defaults to the PostgreSQL service in Docker Compose. Prefix settings are stored in `guild_settings`, module toggles in `guild_module_settings`, automod settings in `guild_automod_settings`, welcome settings in `guild_welcome_settings`, and moderation cases in `moderation_cases`.
 
 ## Development checks
 
@@ -148,6 +157,7 @@ src/
   modules/
     core/              Shared help, ping, prefix, and gateway events
     moderation/        Moderation commands and reusable utilities
+    welcome/           Configurable member arrival and departure messages
   utils/               Shared bot helpers
 drizzle/               Database migrations
 ```

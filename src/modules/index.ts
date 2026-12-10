@@ -7,4 +7,6 @@ const optionalModules: BotModule[] = config.modules.moderation
   ? [(await import('./moderation/index.ts')).moderationModule]
   : [];
 
+if (config.modules.welcome) optionalModules.push((await import('./welcome/index.ts')).welcomeModule);
+
 export const modules: BotModule[] = [coreModule, ...optionalModules];

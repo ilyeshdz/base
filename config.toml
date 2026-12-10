@@ -13,3 +13,4 @@ color = "#C5FA70"
 
 [modules]
 moderation = true
+welcome = true

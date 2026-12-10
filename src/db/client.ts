@@ -5,18 +5,35 @@ import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
 import { config } from '../config.ts';
 import type { AutomodPreset } from './schema.ts';
-import { guildAutomodSettings, guildModuleSettings, guildSettings, moderationCases } from './schema.ts';
+import {
+  guildAutomodSettings,
+  guildModuleSettings,
+  guildSettings,
+  guildWelcomeSettings,
+  moderationCases,
+} from './schema.ts';
 
 const databaseUrl = process.env.DATABASE_URL ?? 'postgres://fluxer_bot:fluxer_bot_dev@localhost:5433/fluxer_bot';
 const client = postgres(databaseUrl, { max: 10 });
 export const db = drizzle({
   client,
-  schema: { guildSettings, guildModuleSettings, guildAutomodSettings, moderationCases },
+  schema: { guildSettings, guildModuleSettings, guildAutomodSettings, guildWelcomeSettings, moderationCases },
 });
 
 const prefixByGuild = new Map<string, string>();
 const moduleEnabledByGuild = new Map<string, Map<string, boolean>>();
 const automodSettingsByGuild = new Map<string, GuildAutomodSettings>();
+const welcomeSettingsByGuild = new Map<string, GuildWelcomeSettings>();
+
+export interface GuildWelcomeSettings {
+  welcomeChannelId: string | null;
+  goodbyeChannelId: string | null;
+  welcomeTemplate: string;
+  goodbyeTemplate: string;
+}
+
+export const DEFAULT_WELCOME_TEMPLATE = 'Welcome {mention} to **{server}**! You are member **#{member_count}**.';
+export const DEFAULT_GOODBYE_TEMPLATE = '**{username}** has left **{server}**. We now have {member_count} members.';
 
 export interface GuildAutomodSettings {
   enabled: boolean;
@@ -54,6 +71,40 @@ export async function initializeDatabase(): Promise<void> {
       allowedTerms: row.allowedTerms,
     });
   }
+
+  const welcomeRows = await db.select().from(guildWelcomeSettings);
+  for (const row of welcomeRows) {
+    welcomeSettingsByGuild.set(row.guildId, {
+      welcomeChannelId: row.welcomeChannelId,
+      goodbyeChannelId: row.goodbyeChannelId,
+      welcomeTemplate: row.welcomeTemplate,
+      goodbyeTemplate: row.goodbyeTemplate,
+    });
+  }
+}
+
+export function getGuildWelcomeSettings(guildId: string): GuildWelcomeSettings {
+  const settings = welcomeSettingsByGuild.get(guildId);
+  return settings
+    ? { ...settings }
+    : {
+        welcomeChannelId: null,
+        goodbyeChannelId: null,
+        welcomeTemplate: DEFAULT_WELCOME_TEMPLATE,
+        goodbyeTemplate: DEFAULT_GOODBYE_TEMPLATE,
+      };
+}
+
+export async function saveGuildWelcomeSettings(guildId: string, settings: GuildWelcomeSettings): Promise<void> {
+  const updatedAt = new Date();
+  await db
+    .insert(guildWelcomeSettings)
+    .values({ guildId, ...settings, updatedAt })
+    .onConflictDoUpdate({
+      target: guildWelcomeSettings.guildId,
+      set: { ...settings, updatedAt },
+    });
+  welcomeSettingsByGuild.set(guildId, { ...settings });
 }
 
 export function getCommandPrefix(guildId: string | null): string {

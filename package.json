@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --test",
     "check": "biome check .",
     "format": "biome format --write .",
     "lint": "biome lint .",
