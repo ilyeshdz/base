@@ -6,6 +6,7 @@ A small TypeScript bot foundation for [Fluxer](https://fluxer.js.org), built on 
 
 - Node.js 22.13 or newer
 - npm
+- Docker Compose (for PostgreSQL)
 - A Fluxer bot token
 
 ## Setup
@@ -15,9 +16,10 @@ npm install
 cp .env.example .env
 ```
 
-Add your Fluxer bot token to `.env`, then start the bot in development mode:
+Add your Fluxer bot token to `.env`. Start PostgreSQL, then start the bot in development mode:
 
 ```sh
+docker compose up -d database
 npm run dev
 ```
 
@@ -28,23 +30,35 @@ npm run build
 npm start
 ```
 
-The starter responds to `!ping` with a latency embed and `!help` with a module-based, reaction-paginated command guide. The bot needs the Add Reactions and Manage Messages permissions to enable paginator controls. The default prefix, welcome message identity, and brand color are defined in `config.toml`.
+The starter responds to `!ping` with a latency embed and `!help` with a searchable command guide. Use `!help` to see modules, `!help <module>` to browse one, or `!help search <term>` to find commands by name or description. In a server, members with Manage Guild can use `!setprefix <prefix>` to set that server's prefix. The change takes effect immediately and is stored in PostgreSQL. Servers without an override use the default prefix in `config.toml`.
 
 ## Configuration
 
-Edit `config.toml` to set the bot's displayed identity, command prefix, and embed color. `BOT_CONFIG_FILE` can point to a different TOML file; relative paths are resolved from the working directory. Keep the bot token in an environment variable or `.env` file rather than in TOML.
+Edit `config.toml` to set the bot's displayed identity, default command prefix, and embed color. `BOT_CONFIG_FILE` can point to a different TOML file; relative paths are resolved from the working directory. Keep the bot token and database credentials in environment variables or `.env`, not in TOML.
 
-## Docker
+## Database
 
-Build and run the bot, supplying the token through the environment and mounting your TOML config:
+Drizzle schema definitions live in `src/db/schema.ts`; generated SQL migrations live in `drizzle/`. The bot applies pending migrations at startup. After changing a schema, generate and review a migration with:
 
 ```sh
-docker build -t base-bot .
-docker run --rm \
-  -e FLUXER_BOT_TOKEN=your-token \
-  -v "$PWD/config.toml:/app/config.toml:ro" \
-  base-bot
+npm run db:generate
 ```
+
+`DATABASE_URL` defaults to the local Compose database URL shown in `.env.example`. The `setprefix` command stores per-server overrides in the `guild_settings` table.
+
+## Docker Compose
+
+Copy `.env.example` to `.env`, set `FLUXER_BOT_TOKEN` to the private token for the bot instance you operate, then build and start both the bot and PostgreSQL:
+
+```sh
+docker compose up --build -d
+```
+
+Compose keeps PostgreSQL data in the `postgres_data` named volume. Change `POSTGRES_PASSWORD` to a URL-safe value before using the stack beyond local development, and update the host `DATABASE_URL` to match when running the bot outside Compose. Stop the services with `docker compose down`; `docker compose down -v` also deletes the database volume.
+
+## Public instances and secrets
+
+The repository contains no bot token. `.env.example` has only a placeholder, and `.env` is ignored by Git. A public shared instance uses one operator-controlled token supplied at runtime; each independent deployment supplies its own token. For hosted deployments, inject `FLUXER_BOT_TOKEN` and database credentials through the hosting platform's secret manager instead of committing them or baking them into the image. Per-server settings are keyed by guild ID in PostgreSQL, so one running instance can serve multiple servers independently.
 
 ## Modules
 

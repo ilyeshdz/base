@@ -9,15 +9,20 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file-if-exists=.env dist/index.js",
-    "dev": "node --watch --experimental-strip-types --env-file-if-exists=.env src/index.ts"
+    "dev": "node --watch --experimental-strip-types --env-file-if-exists=.env src/index.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
     "@fluxerjs/core": "3.4.0",
+    "drizzle-orm": "^0.45.4",
     "pino": "^10.4.0",
+    "postgres": "^4.3.0",
     "smol-toml": "^1.9.1"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "drizzle-kit": "^0.31.11",
     "typescript": "^5.9.0"
   }
 }

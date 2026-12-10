@@ -1,15 +1,17 @@
 import { Events, PermissionFlags, type Client, type Guild, type GuildChannel, type TextChannel } from '@fluxerjs/core';
 import { config } from '../../../config.ts';
+import { getCommandPrefix } from '../../../db/client.ts';
 import { createEmbed } from '../../../utils/embed.ts';
 import { logger } from '../../../utils/logger.ts';
 
-function createWelcomeEmbed() {
+function createWelcomeEmbed(guildId: string) {
+  const prefix = getCommandPrefix(guildId);
   return createEmbed({
     title: `Thanks for adding ${config.bot.name}!`,
     description:
       `${config.bot.name} is ${config.bot.description}.\n\n` +
-      `**Get started:** try \`${config.bot.commandPrefix}ping\` to check the bot and view its connection latency.\n` +
-      `**Commands:** the command prefix is \`${config.bot.commandPrefix}\`. More commands will arrive as the project grows.`,
+      `**Get started:** try \`${prefix}ping\` to check the bot and view its connection latency.\n` +
+      `**Commands:** the command prefix is \`${prefix}\`. More commands will arrive as the project grows.`,
   });
 }
 
@@ -25,7 +27,7 @@ function isPublicTextChannel(guild: Guild, channel: GuildChannel): channel is Te
 
 export function registerGuildCreateEvent(client: Client): void {
   client.on(Events.GuildCreate, async (guild) => {
-    const welcome = createWelcomeEmbed();
+    const welcome = createWelcomeEmbed(guild.id);
 
     try {
       const owner = await client.users.fetch(guild.ownerId);
@@ -54,7 +56,7 @@ export function registerGuildCreateEvent(client: Client): void {
       try {
         if (!(await channel.canSend())) continue;
 
-        await channel.send({ embeds: [createWelcomeEmbed()] });
+        await channel.send({ embeds: [createWelcomeEmbed(guild.id)] });
         logger.info(
           { guildId: guild.id, guildName: guild.name, channelId: channel.id, channelName: channel.name },
           'Sent welcome message in public channel',

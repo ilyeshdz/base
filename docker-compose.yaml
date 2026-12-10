@@ -1,0 +1,32 @@
+services:
+  database:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-fluxer_bot}
+      POSTGRES_USER: ${POSTGRES_USER:-fluxer_bot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fluxer_bot_dev}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  bot:
+    build: .
+    restart: unless-stopped
+    environment:
+      FLUXER_BOT_TOKEN: ${FLUXER_BOT_TOKEN:-}
+      BOT_CONFIG_FILE: /app/config.toml
+      DATABASE_URL: postgres://${POSTGRES_USER:-fluxer_bot}:${POSTGRES_PASSWORD:-fluxer_bot_dev}@database:5432/${POSTGRES_DB:-fluxer_bot}
+    depends_on:
+      database:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

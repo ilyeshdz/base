@@ -5,10 +5,11 @@ import { logger } from '../../../utils/logger.ts';
 export function registerMessageCreateEvent(
   client: Client,
   commands: Map<string, BotCommand>,
-  prefix: string,
+  getPrefix: (guildId: string | null) => string,
   modules: BotModule[],
 ): void {
   client.on(Events.MessageCreate, async (message) => {
+    const prefix = getPrefix(message.guildId);
     if (message.author.bot || !message.content.startsWith(prefix)) return;
 
     const [name, ...args] = message.content.slice(prefix.length).trim().split(/\s+/);
