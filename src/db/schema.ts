@@ -49,3 +49,10 @@ export const guildWelcomeSettings = pgTable('guild_welcome_settings', {
   goodbyeTemplate: varchar('goodbye_template', { length: 1000 }).notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const guildLogSettings = pgTable('guild_log_settings', {
+  guildId: varchar('guild_id', { length: 20 }).primaryKey(),
+  channelId: varchar('channel_id', { length: 20 }),
+  enabledEvents: jsonb('enabled_events').$type<string[]>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});

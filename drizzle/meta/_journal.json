@@ -43,6 +43,13 @@
       "when": 1796938920560,
       "tag": "0005_welcome_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796939460711,
+      "tag": "0006_server_logs",
+      "breakpoints": true
     }
   ]
 }

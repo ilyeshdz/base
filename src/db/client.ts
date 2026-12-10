@@ -7,6 +7,7 @@ import { config } from '../config.ts';
 import type { AutomodPreset } from './schema.ts';
 import {
   guildAutomodSettings,
+  guildLogSettings,
   guildModuleSettings,
   guildSettings,
   guildWelcomeSettings,
@@ -17,13 +18,29 @@ const databaseUrl = process.env.DATABASE_URL ?? 'postgres://fluxer_bot:fluxer_bo
 const client = postgres(databaseUrl, { max: 10 });
 export const db = drizzle({
   client,
-  schema: { guildSettings, guildModuleSettings, guildAutomodSettings, guildWelcomeSettings, moderationCases },
+  schema: {
+    guildSettings,
+    guildModuleSettings,
+    guildAutomodSettings,
+    guildWelcomeSettings,
+    guildLogSettings,
+    moderationCases,
+  },
 });
 
 const prefixByGuild = new Map<string, string>();
 const moduleEnabledByGuild = new Map<string, Map<string, boolean>>();
 const automodSettingsByGuild = new Map<string, GuildAutomodSettings>();
 const welcomeSettingsByGuild = new Map<string, GuildWelcomeSettings>();
+const logSettingsByGuild = new Map<string, GuildLogSettings>();
+
+export const LOG_EVENT_CATEGORIES = ['messages', 'members', 'channels', 'roles', 'moderation'] as const;
+export type LogEventCategory = (typeof LOG_EVENT_CATEGORIES)[number];
+
+export interface GuildLogSettings {
+  channelId: string | null;
+  enabledEvents: LogEventCategory[];
+}
 
 export interface GuildWelcomeSettings {
   welcomeChannelId: string | null;
@@ -81,6 +98,36 @@ export async function initializeDatabase(): Promise<void> {
       goodbyeTemplate: row.goodbyeTemplate,
     });
   }
+
+  const logRows = await db.select().from(guildLogSettings);
+  for (const row of logRows) {
+    logSettingsByGuild.set(row.guildId, {
+      channelId: row.channelId,
+      enabledEvents: row.enabledEvents.filter((value): value is LogEventCategory =>
+        LOG_EVENT_CATEGORIES.includes(value as LogEventCategory),
+      ),
+    });
+  }
+}
+
+export function getGuildLogSettings(guildId: string): GuildLogSettings {
+  const settings = logSettingsByGuild.get(guildId);
+  return settings
+    ? { ...settings, enabledEvents: [...settings.enabledEvents] }
+    : { channelId: null, enabledEvents: [...LOG_EVENT_CATEGORIES] };
+}
+
+export async function saveGuildLogSettings(guildId: string, settings: GuildLogSettings): Promise<void> {
+  const updatedAt = new Date();
+  const saved = { channelId: settings.channelId, enabledEvents: [...settings.enabledEvents], updatedAt };
+  await db
+    .insert(guildLogSettings)
+    .values({ guildId, ...saved })
+    .onConflictDoUpdate({
+      target: guildLogSettings.guildId,
+      set: saved,
+    });
+  logSettingsByGuild.set(guildId, { channelId: saved.channelId, enabledEvents: [...saved.enabledEvents] });
 }
 
 export function getGuildWelcomeSettings(guildId: string): GuildWelcomeSettings {

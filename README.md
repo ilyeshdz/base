@@ -24,6 +24,7 @@ Base brings practical tools for running a Fluxer community together in one bot. 
 - **Moderation:** warnings, timeouts, kick and ban actions, message cleanup, and a searchable case history.
 - **Automod:** optional, per-server blocked-term filtering with custom terms and an attributed English starter preset.
 - **Welcome:** branded, per-server arrival and departure messages with editable templates.
+- **Logs:** selectable server event logs sent to a private channel you choose.
 - **Server settings:** per-server command prefix and bot identity configuration.
 - **Modular foundation:** commands and events are organized into modules that can grow independently.
 - **Persistent settings:** PostgreSQL stores server configuration and moderation cases.
@@ -106,6 +107,12 @@ Commands use the configured server prefix, which defaults to `!`. In the list be
 | `<prefix>welcome message <kind> <text>`       | Customize an arrival or departure message                       | Manage Guild                       |
 | `<prefix>welcome preview <kind>`              | Preview a configured message                                    | Manage Guild                       |
 | `<prefix>welcome disable <kind\|all>`         | Turn off arrival and/or departure messages                      | Manage Guild                       |
+| `<prefix>logs [status]`                       | View the configured log channel and categories                  | Manage Guild                       |
+| `<prefix>logs channel #channel`               | Choose the channel for server logs                              | Manage Guild                       |
+| `<prefix>logs events`                         | List enabled log categories                                     | Manage Guild                       |
+| `<prefix>logs event <category> <on\|off>`     | Toggle a category                                               | Manage Guild                       |
+| `<prefix>logs test`                           | Send a test entry to the log channel                            | Manage Guild                       |
+| `<prefix>logs disable`                        | Pause event logging                                             | Manage Guild                       |
 | `<prefix>case @member`                        | View your own recent cases, or another member's with permission | Moderate Members for other members |
 | `<prefix>case <case number>`                  | View one moderation case                                        | Moderate Members                   |
 | `<prefix>modhistory @member`                  | View recent cases for a member                                  | Moderate Members for other members |
@@ -115,6 +122,8 @@ Member actions also require Base to have the matching server permission and a ro
 Automod is disabled by default. It checks new and edited messages, deletes matches, and adds a case to moderation history with the matched configured term; it does not save the message body. Members with Manage Messages are exempt. The optional `starter-en` preset is a broad, subjective English word list, so review it and add exceptions with `automod allow add <term>` before enabling it. See the [preset attribution and license](src/modules/moderation/presets/README.md).
 
 Welcome is enabled as a module, but arrival and departure announcements remain off until a server admin chooses their channels. Use `welcome channel #channel` and `welcome goodbye #channel` to configure them independently. Templates can use `{mention}`, `{username}`, `{server}`, and `{member_count}`; only `{mention}` in a welcome message can ping the joining member. Use `welcome message welcome default` or `welcome message goodbye default` to restore Base's lime-branded defaults, `welcome preview <welcome|goodbye>` to inspect a message, or `welcome disable <welcome|goodbye|all>` to stop announcements. The bot skips bot accounts and never parses user-supplied mass mentions. Set `modules.welcome = false` in `config.toml` to prevent this module from loading; server admins can also toggle it with `!modules welcome enable|disable`.
+
+Logs are paused until a server admin sets a destination with `logs channel #channel`. The default categories cover message edits/deletions, member joins/leaves/profile and role changes, channel changes, role changes, and bans/unbans. Use `logs event <category> <on|off>` to control them independently. Message logs include available cached text to help moderators review edits and deletions; they are sent only to the channel the admin selects, are not stored in Base's database, and disable mass mentions. Choose a private channel with access limited to your moderation team. Use `logs test` to verify delivery and `logs disable` to pause logging without losing your settings. Set `modules.logs = false` to omit the module at startup.
 
 For example, configure and enable the starter preset with the server's prefix:
 
@@ -136,7 +145,7 @@ Drizzle schema definitions live in `src/db/schema.ts`, and SQL migrations live i
 pnpm db:generate
 ```
 
-The local database URL defaults to the PostgreSQL service in Docker Compose. Prefix settings are stored in `guild_settings`, module toggles in `guild_module_settings`, automod settings in `guild_automod_settings`, welcome settings in `guild_welcome_settings`, and moderation cases in `moderation_cases`.
+The local database URL defaults to the PostgreSQL service in Docker Compose. Prefix settings are stored in `guild_settings`, module toggles in `guild_module_settings`, automod settings in `guild_automod_settings`, welcome settings in `guild_welcome_settings`, log settings in `guild_log_settings`, and moderation cases in `moderation_cases`.
 
 ## Development checks
 
@@ -158,6 +167,7 @@ src/
     core/              Shared help, ping, prefix, and gateway events
     moderation/        Moderation commands and reusable utilities
     welcome/           Configurable member arrival and departure messages
+    logs/               Configurable server event logs
   utils/               Shared bot helpers
 drizzle/               Database migrations
 ```
