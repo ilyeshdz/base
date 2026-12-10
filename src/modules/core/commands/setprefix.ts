@@ -1,5 +1,5 @@
-import type { BotCommand } from '../../../types.ts';
 import { getCommandPrefix, setGuildCommandPrefix } from '../../../db/client.ts';
+import type { BotCommand } from '../../../types.ts';
 
 export const setPrefixCommand: BotCommand = {
   name: 'setprefix',
@@ -12,7 +12,9 @@ export const setPrefixCommand: BotCommand = {
 
     const prefix = args[0];
     if (args.length !== 1 || !prefix || prefix.length > 8 || /[\s"\\]/.test(prefix)) {
-      await message.reply(`Usage: \`${getCommandPrefix(message.guildId)}setprefix <prefix>\` (1–8 characters, no spaces).`);
+      await message.reply(
+        `Usage: \`${getCommandPrefix(message.guildId)}setprefix <prefix>\` (1–8 characters, no spaces).`,
+      );
       return;
     }
 

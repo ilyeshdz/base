@@ -21,39 +21,69 @@ export async function getModerationGuild(context: CommandContext, permission?: s
   }
   const guild = await message.resolveGuild();
   if (!guild) {
-    await replyModerationError(context, 'I could not load this server. Please try again in a moment.', 'Please try again');
+    await replyModerationError(
+      context,
+      'I could not load this server. Please try again in a moment.',
+      'Please try again',
+    );
     return null;
   }
   if (permission && !message.member?.permissions.has(permission)) {
-    await replyModerationError(context, `You need **${permissionName(permission)}** permission to use this command.`, 'Permission required');
+    await replyModerationError(
+      context,
+      `You need **${permissionName(permission)}** permission to use this command.`,
+      'Permission required',
+    );
     return null;
   }
   return guild;
 }
 
-export async function requireBotPermission(guild: Guild, permission: string, context: CommandContext): Promise<boolean> {
+export async function requireBotPermission(
+  guild: Guild,
+  permission: string,
+  context: CommandContext,
+): Promise<boolean> {
   let botMember = guild.members.me;
   if (!botMember) {
-    try { botMember = await guild.members.fetchMe(); } catch {
-      await replyModerationError(context, 'I could not check my server permissions. Please try again.', 'Please try again');
+    try {
+      botMember = await guild.members.fetchMe();
+    } catch {
+      await replyModerationError(
+        context,
+        'I could not check my server permissions. Please try again.',
+        'Please try again',
+      );
       return false;
     }
   }
   if (!botMember.permissions.has(permission)) {
-    await replyModerationError(context, `I need **${permissionName(permission)}** permission to complete that action.`, 'Bot permission needed');
+    await replyModerationError(
+      context,
+      `I need **${permissionName(permission)}** permission to complete that action.`,
+      'Bot permission needed',
+    );
     return false;
   }
   return true;
 }
 
-export async function requireTargetPermission(member: GuildMember, action: 'kick' | 'ban' | 'timeout', context: CommandContext): Promise<boolean> {
+export async function requireTargetPermission(
+  member: GuildMember,
+  action: 'kick' | 'ban' | 'timeout',
+  context: CommandContext,
+): Promise<boolean> {
   const eligible = action === 'kick' ? member.kickable : action === 'ban' ? member.bannable : member.moderatable;
   if (member.id === context.message.author.id) {
     await replyModerationError(context, 'Choose another member for this action.', 'You cannot target yourself');
     return false;
   }
   if (!eligible) {
-    await replyModerationError(context, 'I cannot act on that member. Check that my role is above theirs and that I have the required permission.', 'Member is out of reach');
+    await replyModerationError(
+      context,
+      'I cannot act on that member. Check that my role is above theirs and that I have the required permission.',
+      'Member is out of reach',
+    );
     return false;
   }
   return true;

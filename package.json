@@ -3,11 +3,15 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=22.13.0"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "check": "biome check .",
+    "format": "biome format --write .",
+    "lint": "biome lint .",
     "start": "node --env-file-if-exists=.env dist/index.js",
     "dev": "node --watch --experimental-strip-types --env-file-if-exists=.env src/index.ts",
     "db:generate": "drizzle-kit generate",
@@ -21,6 +25,7 @@
     "smol-toml": "^1.9.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
     "@types/node": "^22.0.0",
     "drizzle-kit": "^0.31.11",
     "typescript": "^5.9.0"

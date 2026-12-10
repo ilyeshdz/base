@@ -1,7 +1,7 @@
 import { Client, Events } from '@fluxerjs/core';
+import { initializeDatabase } from './db/client.ts';
 import { modules } from './modules/index.ts';
 import { logger } from './utils/logger.ts';
-import { initializeDatabase } from './db/client.ts';
 
 const token = process.env.FLUXER_BOT_TOKEN;
 if (!token) {

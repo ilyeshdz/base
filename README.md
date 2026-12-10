@@ -5,14 +5,14 @@ A small TypeScript bot foundation for [Fluxer](https://fluxer.js.org), built on 
 ## Requirements
 
 - Node.js 22.13 or newer
-- npm
+- pnpm 12.26.0 (Corepack is available with Node.js)
 - Docker Compose (for PostgreSQL)
 - A Fluxer bot token
 
 ## Setup
 
 ```sh
-npm install
+corepack pnpm install
 cp .env.example .env
 ```
 
@@ -20,14 +20,14 @@ Add your Fluxer bot token to `.env`. Start PostgreSQL, then start the bot in dev
 
 ```sh
 docker compose up -d database
-npm run dev
+pnpm dev
 ```
 
 For a production build:
 
 ```sh
-npm run build
-npm start
+pnpm build
+pnpm start
 ```
 
 The starter responds to `!ping` with a latency embed and `!help` with a searchable command guide. Use `!help` to see modules, `!help <module>` to browse one, or `!help search <term>` to find commands by name or description. In a server, members with Manage Guild can use `!setprefix <prefix>` to set that server's prefix. The change takes effect immediately and is stored in PostgreSQL. Servers without an override use the default prefix in `config.toml`.
@@ -41,7 +41,7 @@ Edit `config.toml` to set the bot's displayed identity, default command prefix, 
 Drizzle schema definitions live in `src/db/schema.ts`; generated SQL migrations live in `drizzle/`. The bot applies pending migrations at startup. After changing a schema, generate and review a migration with:
 
 ```sh
-npm run db:generate
+pnpm db:generate
 ```
 
 `DATABASE_URL` defaults to the local Compose database URL shown in `.env.example`. The `setprefix` command stores per-server overrides in the `guild_settings` table.
@@ -59,6 +59,10 @@ Compose keeps PostgreSQL data in the `postgres_data` named volume. Change `POSTG
 ## Public instances and secrets
 
 The repository contains no bot token. `.env.example` has only a placeholder, and `.env` is ignored by Git. A public shared instance uses one operator-controlled token supplied at runtime; each independent deployment supplies its own token. For hosted deployments, inject `FLUXER_BOT_TOKEN` and database credentials through the hosting platform's secret manager instead of committing them or baking them into the image. Per-server settings are keyed by guild ID in PostgreSQL, so one running instance can serve multiple servers independently.
+
+## Verification
+
+GitHub Actions runs on pushes to `main` and pull requests targeting `main`. It installs the locked pnpm dependencies, checks lint and formatting with Biome, and runs the TypeScript build. Run the same checks locally with `pnpm check` and `pnpm build`; use `pnpm format` to apply formatting.
 
 ## Modules
 

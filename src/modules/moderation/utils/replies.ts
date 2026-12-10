@@ -1,11 +1,19 @@
 import type { CommandContext } from '../../../types.ts';
 import { createEmbed, createErrorEmbed, createSuccessEmbed } from '../../../utils/embed.ts';
 
-export async function replyModerationError(context: CommandContext, description: string, title = 'Could not complete that'): Promise<void> {
+export async function replyModerationError(
+  context: CommandContext,
+  description: string,
+  title = 'Could not complete that',
+): Promise<void> {
   await context.message.reply({ embeds: [createErrorEmbed(description, title)] });
 }
 
-export async function replyModerationSuccess(context: CommandContext, description: string, title = 'Done'): Promise<void> {
+export async function replyModerationSuccess(
+  context: CommandContext,
+  description: string,
+  title = 'Done',
+): Promise<void> {
   await context.message.reply({ embeds: [createSuccessEmbed(description, title)] });
 }
 

@@ -1,4 +1,4 @@
-import { Events, PermissionFlags, type Client, type Guild, type GuildChannel, type TextChannel } from '@fluxerjs/core';
+import { type Client, Events, type Guild, type GuildChannel, PermissionFlags, type TextChannel } from '@fluxerjs/core';
 import { config } from '../../../config.ts';
 import { getCommandPrefix } from '../../../db/client.ts';
 import { createEmbed } from '../../../utils/embed.ts';

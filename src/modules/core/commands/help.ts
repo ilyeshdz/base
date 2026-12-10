@@ -1,6 +1,6 @@
-import type { BotCommand, BotModule } from '../../../types.ts';
 import { config } from '../../../config.ts';
 import { getCommandPrefix } from '../../../db/client.ts';
+import type { BotCommand, BotModule } from '../../../types.ts';
 import { createEmbed } from '../../../utils/embed.ts';
 
 const MAX_FIELDS = 25;
@@ -41,7 +41,9 @@ function moduleHelp(module: BotModule, prefix: string) {
 
   embed.addFields(...commandFields(commands, prefix));
   if (commands.length > MAX_FIELDS) {
-    embed.setDescription(`Showing ${MAX_FIELDS} of ${commands.length} commands. Use \`${prefix}help search <term>\` to find a specific command.`);
+    embed.setDescription(
+      `Showing ${MAX_FIELDS} of ${commands.length} commands. Use \`${prefix}help search <term>\` to find a specific command.`,
+    );
   }
   return embed;
 }
@@ -56,29 +58,35 @@ function overview(modules: BotModule[], prefix: string) {
     prefix,
   );
 
-  embed.addFields(...visibleModules.map((module) => {
-    const commands = module.commands ?? [];
-    const names = commands.slice(0, 8).map((command) => `\`${prefix}${command.name}\``);
-    if (commands.length > names.length) names.push(`+${commands.length - names.length} more`);
+  embed.addFields(
+    ...visibleModules.map((module) => {
+      const commands = module.commands ?? [];
+      const names = commands.slice(0, 8).map((command) => `\`${prefix}${command.name}\``);
+      if (commands.length > names.length) names.push(`+${commands.length - names.length} more`);
 
-    return {
-      name: truncate(`${module.name} · ${commands.length} command${commands.length === 1 ? '' : 's'}`, 256),
-      value: truncate(names.join('  •  ') || 'No commands yet.', 1024),
-      inline: true,
-    };
-  }));
+      return {
+        name: truncate(`${module.name} · ${commands.length} command${commands.length === 1 ? '' : 's'}`, 256),
+        value: truncate(names.join('  •  ') || 'No commands yet.', 1024),
+        inline: true,
+      };
+    }),
+  );
 
   if (modules.length > MAX_FIELDS) {
-    embed.setDescription(`${config.bot.description}. Showing ${MAX_FIELDS} of ${modules.length} modules. Search with \`${prefix}help search <term>\`.`);
+    embed.setDescription(
+      `${config.bot.description}. Showing ${MAX_FIELDS} of ${modules.length} modules. Search with \`${prefix}help search <term>\`.`,
+    );
   }
   return embed;
 }
 
 function searchHelp(modules: BotModule[], prefix: string, query: string) {
   const normalizedQuery = query.toLowerCase();
-  const results = modules.flatMap((module) => (module.commands ?? [])
-    .filter((command) => `${command.name} ${command.description}`.toLowerCase().includes(normalizedQuery))
-    .map((command) => ({ module, command })));
+  const results = modules.flatMap((module) =>
+    (module.commands ?? [])
+      .filter((command) => `${command.name} ${command.description}`.toLowerCase().includes(normalizedQuery))
+      .map((command) => ({ module, command })),
+  );
   const visibleResults = results.slice(0, MAX_SEARCH_RESULTS);
 
   const embed = addHelpChrome(
@@ -91,13 +99,17 @@ function searchHelp(modules: BotModule[], prefix: string, query: string) {
     prefix,
   );
 
-  embed.addFields(...visibleResults.map(({ module, command }) => ({
-    name: truncate(`${prefix}${command.name} · ${module.name}`, 256),
-    value: truncate(command.description || 'No description available.', 1024),
-  })));
+  embed.addFields(
+    ...visibleResults.map(({ module, command }) => ({
+      name: truncate(`${prefix}${command.name} · ${module.name}`, 256),
+      value: truncate(command.description || 'No description available.', 1024),
+    })),
+  );
 
   if (results.length > MAX_SEARCH_RESULTS) {
-    embed.setDescription(`Found ${results.length} matches. Showing ${MAX_SEARCH_RESULTS}; narrow your search for more specific results.`);
+    embed.setDescription(
+      `Found ${results.length} matches. Showing ${MAX_SEARCH_RESULTS}; narrow your search for more specific results.`,
+    );
   }
   return embed;
 }
@@ -131,6 +143,8 @@ export const helpCommand: BotCommand = {
       return;
     }
 
-    await message.reply(`I couldn't find the \`${target}\` module. Try \`${prefix}help\` to see modules or \`${prefix}help search <term>\` to search commands.`);
+    await message.reply(
+      `I couldn't find the \`${target}\` module. Try \`${prefix}help\` to see modules or \`${prefix}help search <term>\` to search commands.`,
+    );
   },
 };

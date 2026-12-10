@@ -1,8 +1,8 @@
+import { resolve } from 'node:path';
 import { and, desc, eq } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
-import { resolve } from 'node:path';
 import { config } from '../config.ts';
 import { guildSettings, moderationCases } from './schema.ts';
 
@@ -20,18 +20,15 @@ export async function initializeDatabase(): Promise<void> {
 }
 
 export function getCommandPrefix(guildId: string | null): string {
-  return guildId ? prefixByGuild.get(guildId) ?? config.bot.commandPrefix : config.bot.commandPrefix;
+  return guildId ? (prefixByGuild.get(guildId) ?? config.bot.commandPrefix) : config.bot.commandPrefix;
 }
 
 export async function setGuildCommandPrefix(guildId: string, commandPrefix: string): Promise<void> {
   const updatedAt = new Date();
-  await db
-    .insert(guildSettings)
-    .values({ guildId, commandPrefix, updatedAt })
-    .onConflictDoUpdate({
-      target: guildSettings.guildId,
-      set: { commandPrefix, updatedAt },
-    });
+  await db.insert(guildSettings).values({ guildId, commandPrefix, updatedAt }).onConflictDoUpdate({
+    target: guildSettings.guildId,
+    set: { commandPrefix, updatedAt },
+  });
 
   prefixByGuild.set(guildId, commandPrefix);
 }
@@ -52,13 +49,17 @@ export async function createModerationCase(entry: NewModerationCase): Promise<nu
 }
 
 export async function getModerationCase(guildId: string, id: number) {
-  const [entry] = await db.select().from(moderationCases)
+  const [entry] = await db
+    .select()
+    .from(moderationCases)
     .where(and(eq(moderationCases.guildId, guildId), eq(moderationCases.id, id)));
   return entry;
 }
 
 export async function getRecentModerationCases(guildId: string, userId: string, limit = 5) {
-  return db.select().from(moderationCases)
+  return db
+    .select()
+    .from(moderationCases)
     .where(and(eq(moderationCases.guildId, guildId), eq(moderationCases.userId, userId)))
     .orderBy(desc(moderationCases.id))
     .limit(limit);

@@ -1,4 +1,4 @@
-import { Events, type Client } from '@fluxerjs/core';
+import { type Client, Events } from '@fluxerjs/core';
 import { logger } from '../../../utils/logger.ts';
 
 export function registerReadyEvent(client: Client): void {
