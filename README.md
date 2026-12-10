@@ -1,77 +1,142 @@
-# Fluxer Bot
+<p align="center">
+  <img src="assets/base-ghost.svg" width="112" height="112" alt="Base's lime ghost logo">
+</p>
 
-A small TypeScript bot foundation for [Fluxer](https://fluxer.js.org), built on Node.js and `@fluxerjs/core`.
+<h1 align="center">Base</h1>
 
-## Requirements
+<p align="center">
+  An open-source multipurpose bot for Fluxer communities.<br>
+  Use the official Base instance, or run a dedicated instance for your community.
+</p>
+
+<p align="center">
+  <a href="https://github.com/ilyeshdz/fluxer-bot/actions/workflows/ci.yml"><img src="https://github.com/ilyeshdz/fluxer-bot/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-43853D" alt="Node.js 22.13 or newer">
+  <img src="https://img.shields.io/badge/Fluxer-bot-C5FA70" alt="Fluxer bot">
+</p>
+
+---
+
+Base brings practical tools for running a Fluxer community together in one bot. The project is designed to work as an independent instance for each community, with its own bot token, database, settings, and operator. If you prefer not to host it, use the official Base instance provided by the project.
+
+## Features
+
+- **Moderation:** warnings, timeouts, kick and ban actions, message cleanup, and a searchable case history.
+- **Server settings:** per-server command prefix and bot identity configuration.
+- **Modular foundation:** commands and events are organized into modules that can grow independently.
+- **Persistent settings:** PostgreSQL stores server configuration and moderation cases.
+
+## Choose how to use Base
+
+|                    | Official Base instance                   | Self-hosted instance                               |
+| ------------------ | ---------------------------------------- | -------------------------------------------------- |
+| Best for           | Communities that want a ready-to-use bot | Communities that want their own bot and deployment |
+| Bot token          | Operated by the Base maintainers         | Supplied by your community's operator              |
+| Settings and cases | Stored by the official service           | Stored in your own PostgreSQL database             |
+| Operations         | Managed by the Base maintainers          | Managed by your community                          |
+
+The official instance is shared across communities, while server settings and moderation cases are keyed by server ID. Self-hosting gives your community its own runtime and database.
+
+## Self-hosting
+
+### Requirements
 
 - Node.js 22.13 or newer
-- pnpm 12.26.0 (Corepack is available with Node.js)
-- Docker Compose (for PostgreSQL)
+- pnpm 12.26.0 (via Corepack)
+- Docker Compose with PostgreSQL
 - A Fluxer bot token
 
-## Setup
+### Run the full stack
+
+```sh
+cp .env.example .env
+```
+
+Add your bot token and database settings to `.env`, then start Base and PostgreSQL:
+
+```sh
+docker compose up --build -d
+docker compose logs -f bot
+```
+
+The bot applies database migrations at startup. The Compose database persists data in the `postgres_data` volume. Use `docker compose down` to stop the stack; `docker compose down -v` also removes the database volume.
+
+### Run locally for development
 
 ```sh
 corepack pnpm install
 cp .env.example .env
-```
-
-Add your Fluxer bot token to `.env`. Start PostgreSQL, then start the bot in development mode:
-
-```sh
+# Add FLUXER_BOT_TOKEN to .env
 docker compose up -d database
 pnpm dev
 ```
 
-For a production build:
+Build and run the compiled bot with:
 
 ```sh
 pnpm build
 pnpm start
 ```
 
-The starter responds to `!ping` with a latency embed and `!help` with a searchable command guide. Use `!help` to see modules, `!help <module>` to browse one, or `!help search <term>` to find commands by name or description. In a server, members with Manage Guild can use `!setprefix <prefix>` to set that server's prefix. The change takes effect immediately and is stored in PostgreSQL. Servers without an override use the default prefix in `config.toml`.
+## Commands
 
-## Configuration
+Commands use the configured server prefix, which defaults to `!`. In the list below, replace `<prefix>` with that value.
 
-Edit `config.toml` to set the bot's displayed identity, default command prefix, and embed color. `BOT_CONFIG_FILE` can point to a different TOML file; relative paths are resolved from the working directory. Keep the bot token and database credentials in environment variables or `.env`, not in TOML.
+| Command                                       | What it does                                                    | Permission                         |
+| --------------------------------------------- | --------------------------------------------------------------- | ---------------------------------- |
+| `<prefix>help`                                | Browse available commands or search by name and description     | Everyone                           |
+| `<prefix>ping`                                | Check whether Base is responding                                | Everyone                           |
+| `<prefix>setprefix <prefix>`                  | Change the server's command prefix                              | Manage Guild                       |
+| `<prefix>warn @member [reason]`               | Record a warning                                                | Moderate Members                   |
+| `<prefix>timeout @member <duration> [reason]` | Temporarily restrict a member (`1s`–`28d`)                      | Moderate Members                   |
+| `<prefix>untimeout @member [reason]`          | Remove a member's timeout                                       | Moderate Members                   |
+| `<prefix>kick @member [reason]`               | Remove a member from the server                                 | Kick Members                       |
+| `<prefix>ban @member [reason]`                | Ban a member; a user ID also works if they have left            | Ban Members                        |
+| `<prefix>unban <user ID> [reason]`            | Remove a ban                                                    | Ban Members                        |
+| `<prefix>purge <1–100>`                       | Delete recent messages in the current channel                   | Manage Messages                    |
+| `<prefix>case @member`                        | View your own recent cases, or another member's with permission | Moderate Members for other members |
+| `<prefix>case <case number>`                  | View one moderation case                                        | Moderate Members                   |
+| `<prefix>modhistory @member`                  | View recent cases for a member                                  | Moderate Members for other members |
 
-## Database
+Member actions also require Base to have the matching server permission and a role high enough to act on the target. Case history is private to the server and only visible to the member themselves or moderators with the required permission. Warnings are informational records; they do not automatically notify or restrict a member.
 
-Drizzle schema definitions live in `src/db/schema.ts`; generated SQL migrations live in `drizzle/`. The bot applies pending migrations at startup. After changing a schema, generate and review a migration with:
+## Configuration and data
+
+Edit `config.toml` to set the bot's displayed name, description, default prefix, and embed color. `BOT_CONFIG_FILE` can point to another TOML file. Keep bot tokens and database credentials in environment variables or `.env`, never in TOML or source control.
+
+Drizzle schema definitions live in `src/db/schema.ts`, and SQL migrations live in `drizzle/`. Migrations run automatically at startup. After changing the schema, generate and review a migration with:
 
 ```sh
 pnpm db:generate
 ```
 
-`DATABASE_URL` defaults to the local Compose database URL shown in `.env.example`. The `setprefix` command stores per-server overrides in the `guild_settings` table.
+The local database URL defaults to the PostgreSQL service in Docker Compose. Prefix settings are stored in `guild_settings`; moderation cases are stored in `moderation_cases`.
 
-## Docker Compose
+## Development checks
 
-Copy `.env.example` to `.env`, set `FLUXER_BOT_TOKEN` to the private token for the bot instance you operate, then build and start both the bot and PostgreSQL:
+GitHub Actions runs on pushes to `main` and pull requests targeting `main`. It installs the locked pnpm dependencies, checks formatting and lint with Biome, and builds the TypeScript project. Run the same checks locally:
 
 ```sh
-docker compose up --build -d
+pnpm check
+pnpm build
 ```
 
-Compose keeps PostgreSQL data in the `postgres_data` named volume. Change `POSTGRES_PASSWORD` to a URL-safe value before using the stack beyond local development, and update the host `DATABASE_URL` to match when running the bot outside Compose. Stop the services with `docker compose down`; `docker compose down -v` also deletes the database volume.
+Apply Biome formatting with `pnpm format`.
 
-## Public instances and secrets
+## Project structure
 
-The repository contains no bot token. `.env.example` has only a placeholder, and `.env` is ignored by Git. A public shared instance uses one operator-controlled token supplied at runtime; each independent deployment supplies its own token. For hosted deployments, inject `FLUXER_BOT_TOKEN` and database credentials through the hosting platform's secret manager instead of committing them or baking them into the image. Per-server settings are keyed by guild ID in PostgreSQL, so one running instance can serve multiple servers independently.
+```text
+src/
+  db/                  Drizzle schema and database access
+  modules/
+    core/              Shared help, ping, prefix, and gateway events
+    moderation/        Moderation commands and reusable utilities
+  utils/               Shared bot helpers
+drizzle/               Database migrations
+```
 
-## Verification
+Modules are registered in `src/modules/index.ts`. A module can expose commands and register its own events. Keep command handlers grouped by feature and put behavior that future commands can reuse in that module's `utils/` directory.
 
-GitHub Actions runs on pushes to `main` and pull requests targeting `main`. It installs the locked pnpm dependencies, checks lint and formatting with Biome, and runs the TypeScript build. Run the same checks locally with `pnpm check` and `pnpm build`; use `pnpm format` to apply formatting.
+## Secrets and deployments
 
-## Modules
-
-Modules are listed in `src/modules/index.ts`. Each module can export commands and register its own events. The initial `core` module demonstrates both: its command handlers live under `src/modules/core/commands`, and its event handlers live under `src/modules/core/events`.
-
-To add a module, create a directory under `src/modules`, export a `BotModule`, and add it to the module registry. Commands receive the Fluxer client, the triggering message, and parsed arguments.
-
-## Moderation
-
-The `moderation` module provides manual, server-scoped actions and stores each action in `moderation_cases` for later review. It includes `warn`, `timeout`, `untimeout`, `kick`, `ban`, `unban`, `purge`, `case`, and `modhistory`. Member targets must be mentions or numeric IDs; `ban` also supports users who have already left when given their ID. Reasons are optional and limited to 500 characters. Timeouts accept `s`, `m`, `h`, or `d` durations up to 28 days. Purge accepts 1–100 recent messages and requires Manage Messages both for the moderator and the bot in that channel.
-
-Each command checks the moderator's required server permission. The bot also checks its required server permission for kick, ban, unban, and purge, while Fluxer's member hierarchy checks prevent actions against members above the bot. Warning records are informational and do not automatically notify or restrict the member. Case lookup and history are visible only to members with Moderate Members. The module does not apply automatic content rules; those need explicit server policy and review behavior before they can safely be enabled.
+`.env.example` contains placeholders only, and `.env` is ignored by Git. Each self-hosted instance should use its own bot token and database credentials. For hosted deployments, inject secrets through the platform's secret manager instead of committing them or baking them into an image.
