@@ -40,3 +40,12 @@ export const guildAutomodSettings = pgTable('guild_automod_settings', {
   allowedTerms: jsonb('allowed_terms').$type<string[]>().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const guildWelcomeSettings = pgTable('guild_welcome_settings', {
+  guildId: varchar('guild_id', { length: 20 }).primaryKey(),
+  welcomeChannelId: varchar('welcome_channel_id', { length: 20 }),
+  goodbyeChannelId: varchar('goodbye_channel_id', { length: 20 }),
+  welcomeTemplate: varchar('welcome_template', { length: 1000 }).notNull(),
+  goodbyeTemplate: varchar('goodbye_template', { length: 1000 }).notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
