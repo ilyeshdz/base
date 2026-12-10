@@ -19,6 +19,8 @@
   },
   "dependencies": {
     "@fluxerjs/core": "3.4.0",
+    "@napi-rs/canvas": "^1.2.1",
+    "captcha-canvas": "^3.4.0",
     "drizzle-orm": "^0.45.4",
     "pino": "^10.4.0",
     "postgres": "^4.3.0",
