@@ -6,15 +6,12 @@ import {
   saveGuildWelcomeSettings,
 } from '../../../db/client.ts';
 import type { BotCommand } from '../../../types.ts';
+import { resolveGuildTextChannel } from '../../../utils/channels.ts';
 import { createEmbed } from '../../../utils/embed.ts';
 import { renderWelcomeTemplate } from '../template.ts';
 
 const MAX_TEMPLATE_LENGTH = 1000;
 const variables = '`{mention}`, `{username}`, `{server}`, `{member_count}`';
-
-function parseChannelId(value: string | undefined): string | undefined {
-  return value?.match(/^<#?(\d+)>?$/u)?.[1];
-}
 
 function statusEmbed(settings: ReturnType<typeof getGuildWelcomeSettings>) {
   return createEmbed({
@@ -77,9 +74,8 @@ export const welcomeCommand: BotCommand = {
     }
 
     if (action === 'channel' || action === 'goodbye') {
-      const channelId = parseChannelId(args[0]);
-      const channel = channelId ? guild.channels.get(channelId) : undefined;
-      if (args.length !== 1 || !channel || !channel.isText()) {
+      const channel = args.length === 1 ? await resolveGuildTextChannel(context.client, guild, args[0]) : undefined;
+      if (!channel) {
         await message.reply({
           embeds: [
             createEmbed({
