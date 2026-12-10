@@ -19,6 +19,7 @@ export interface BotConfig {
   modules: {
     moderation: boolean;
     welcome: boolean;
+    logs: boolean;
   };
 }
 
@@ -66,9 +67,10 @@ function loadConfig(): BotConfig {
   const color = readString(branding, 'color', 'branding');
   const moderation = moduleSettings.moderation ?? true;
   const welcome = moduleSettings.welcome ?? true;
+  const logs = moduleSettings.logs ?? true;
 
-  if (typeof moderation !== 'boolean' || typeof welcome !== 'boolean') {
-    throw new Error('Configuration values modules.moderation and modules.welcome must be booleans.');
+  if (typeof moderation !== 'boolean' || typeof welcome !== 'boolean' || typeof logs !== 'boolean') {
+    throw new Error('Configuration values modules.moderation, modules.welcome, and modules.logs must be booleans.');
   }
 
   if (!/^#[\da-fA-F]{6}$/.test(color)) {
@@ -98,7 +100,7 @@ function loadConfig(): BotConfig {
       activityText: readOptionalString(presenceSettings, 'activity_text', 'presence', 'over {servers}'),
     },
     branding: { color },
-    modules: { moderation, welcome },
+    modules: { moderation, welcome, logs },
   };
 }
 
