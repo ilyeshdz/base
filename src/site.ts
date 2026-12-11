@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { ArrowLeft, ArrowUpRight, createIcons } from 'lucide';
+import { ArrowLeft, ArrowUpRight, ChevronDown, createIcons } from 'lucide';
 import './style.css';
 
 type Release = {
@@ -41,7 +41,7 @@ function renderReleases(releases: Release[]) {
 
   if (releases.length === 0) {
     const empty = document.createElement('p');
-    empty.className = 'muted';
+    empty.className = 'py-4 text-sm text-[#9a9d97]';
     empty.textContent = 'No releases yet.';
     target.append(empty);
     return;
@@ -49,35 +49,42 @@ function renderReleases(releases: Release[]) {
 
   for (const [index, release] of releases.slice(0, 5).entries()) {
     const entry = document.createElement('details');
-    entry.className = 'release-card';
+    entry.className = 'rounded-xl border border-[#272927] bg-[#111211] p-5';
     entry.open = index === 0;
     const summary = document.createElement('summary');
+    summary.className = 'flex cursor-pointer list-none items-center justify-between gap-5';
     const titleBlock = document.createElement('div');
     const date = document.createElement('p');
-    date.className = 'release-date';
+    date.className = 'mb-1 text-[11px] text-[#9a9d97]';
     date.textContent = new Date(release.published_at).toLocaleDateString('en', {
       day: 'numeric',
       month: 'short',
       year: 'numeric',
     });
     const heading = document.createElement('h3');
+    heading.className = 'm-0 text-base font-medium';
     const title = release.name || release.tag_name;
     const semver = title.match(/v?\d+\.\d+\.\d+/)?.[0] ?? release.tag_name;
     const versionLabel = `v${semver.replace(/^v/, '')}`;
     heading.textContent = versionLabel;
     titleBlock.append(date, heading);
-    summary.append(titleBlock);
+    const chevron = document.createElement('i');
+    chevron.dataset.lucide = 'chevron-down';
+    chevron.className = 'size-4 shrink-0 text-[#c5fa70]';
+    chevron.setAttribute('aria-hidden', 'true');
+    summary.append(titleBlock, chevron);
     entry.append(summary);
 
     const notes = document.createElement('div');
-    notes.className = 'release-notes';
+    notes.className = 'mt-5 border-t border-[#272927] pt-4';
     let list: HTMLUListElement | null = null;
     for (const rawLine of (release.body || '').split('\n')) {
       const line = rawLine.trim();
       if (line.startsWith('### ')) {
         list = document.createElement('ul');
-        list.className = 'release-items';
+        list.className = 'mb-4 grid list-none gap-2 p-0';
         const label = document.createElement('h4');
+        label.className = 'mb-3 mt-0 text-sm font-medium';
         label.textContent = line
           .slice(4)
           .toLowerCase()
@@ -85,21 +92,31 @@ function renderReleases(releases: Release[]) {
         notes.append(label, list);
       } else if (/^[-*]\s+/.test(line) && list) {
         const item = document.createElement('li');
+        item.className = 'relative pl-4 text-xs leading-relaxed text-[#b7bab3]';
+        const marker = document.createElement('span');
+        marker.className = 'absolute left-0 top-[.55em] size-[5px] rounded-full bg-[#c5fa70]';
+        marker.setAttribute('aria-hidden', 'true');
+        item.append(marker);
         appendReleaseText(item, line.replace(/^[-*]\s+/, ''));
         list.append(item);
       }
     }
     if (release.html_url) {
       const link = document.createElement('a');
-      link.className = 'release-link';
+      link.className = 'inline-flex items-center gap-1 text-xs font-medium text-[#c5fa70]';
       link.href = release.html_url;
-      link.textContent = 'View on GitHub ↗';
+      link.textContent = 'View on GitHub';
+      const external = document.createElement('i');
+      external.dataset.lucide = 'arrow-up-right';
+      external.className = 'size-3';
+      external.setAttribute('aria-hidden', 'true');
+      link.append(external);
       notes.append(link);
     }
     entry.append(notes);
     target.append(entry);
   }
-  createIcons({ icons: { ArrowLeft, ArrowUpRight } });
+  createIcons({ icons: { ArrowLeft, ArrowUpRight, ChevronDown } });
 }
 
 function appendReleaseText(target: HTMLElement, markdown: string) {
@@ -134,11 +151,11 @@ async function loadReleases() {
     if (!target) return;
     target.textContent = '';
     const fallback = document.createElement('p');
-    fallback.className = 'muted';
+    fallback.className = 'py-4 text-sm text-[#9a9d97]';
     fallback.textContent = 'Releases are on GitHub.';
     target.append(fallback);
   }
 }
 
 void loadReleases();
-createIcons({ icons: { ArrowLeft, ArrowUpRight } });
+createIcons({ icons: { ArrowLeft, ArrowUpRight, ChevronDown } });

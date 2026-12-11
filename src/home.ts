@@ -1,5 +1,17 @@
 /// <reference types="vite/client" />
-import { ArrowUpRight, createIcons } from 'lucide';
+import {
+  ArrowUpRight,
+  ChevronDown,
+  createIcons,
+  FileText,
+  Filter,
+  LockKeyhole,
+  MessageCircle,
+  ShieldCheck,
+  Ticket,
+} from 'lucide';
 import './style.css';
 
-createIcons({ icons: { ArrowUpRight } });
+createIcons({
+  icons: { ArrowUpRight, ChevronDown, FileText, Filter, LockKeyhole, MessageCircle, ShieldCheck, Ticket },
+});
