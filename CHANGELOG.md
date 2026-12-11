@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.3.0](https://github.com/ilyeshdz/base/compare/fluxer-bot-v0.2.0...fluxer-bot-v0.3.0) (2026-12-11)
+
+
+### Features
+
+* **config:** support self-hosted Fluxer instances ([#8](https://github.com/ilyeshdz/base/issues/8)) ([2ecadb7](https://github.com/ilyeshdz/base/commit/2ecadb7a44c75e3164dd782b5cab18f42159312c))
+* **security:** add member verification and honeypot ([34223e9](https://github.com/ilyeshdz/base/commit/34223e950e778b06fe7431656127611286a6aa75))
+* **security:** persist security settings and incidents ([484e221](https://github.com/ilyeshdz/base/commit/484e22144100a425d6cc5ade2b1c9fbe4c007277))
+
+
+### Bug Fixes
+
+* **commands:** handle error reply failures ([924e024](https://github.com/ilyeshdz/base/commit/924e02461d1bcc56351892bbb30a7fa511837754))
+
 ## [0.2.0](https://github.com/ilyeshdz/base/compare/fluxer-bot-v0.1.0...fluxer-bot-v0.2.0) (2026-12-11)
 
 ### Features
