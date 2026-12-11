@@ -85,18 +85,24 @@ function renderReleases(releases: Release[]) {
 	}
 }
 
-const releaseData = import.meta.env.DEV && preview ? Promise.resolve(previewReleases) : fetch("/base/releases.json")
-	.then((response) => {
-		if (Array.isArray(response)) return response;
+async function loadReleases() {
+	try {
+		if (import.meta.env.DEV && preview) {
+			renderReleases(previewReleases);
+			return;
+		}
+
+		const response = await fetch("/base/releases.json");
 		if (!response.ok) throw new Error("Release data unavailable");
-		return response.json() as Promise<Release[]>;
-	})
-	.then(renderReleases)
-	.catch(() => {
+		renderReleases((await response.json()) as Release[]);
+	} catch {
 		if (!target) return;
 		target.textContent = "";
 		const fallback = document.createElement("p");
 		fallback.className = "muted";
 		fallback.textContent = "Releases are on GitHub.";
 		target.append(fallback);
-	});
+	}
+}
+
+void loadReleases();
