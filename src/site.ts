@@ -105,10 +105,13 @@ function appendReleaseText(target: HTMLElement, markdown: string) {
   let position = 0;
   for (const match of markdown.matchAll(tokens)) {
     const start = match.index ?? 0;
+    const label = match[1] ?? '';
+    const url = match[2];
+    if (!url) continue;
     target.append(document.createTextNode(markdown.slice(position, start).replace(/\*\*/g, '').replace(/`/g, '')));
     const link = document.createElement('a');
-    link.href = match[2];
-    link.textContent = match[1];
+    link.href = url;
+    link.textContent = label;
     target.append(link);
     position = start + match[0].length;
   }
