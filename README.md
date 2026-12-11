@@ -26,7 +26,24 @@
 - **Welcome:** configurable member arrival and departure messages.
 - **Logs:** selected server events sent to a channel you choose.
 - **Tickets:** private support channels for members and staff.
+- **Security:** member verification with image challenges and honeypot monitoring with incident history.
 - **Server settings:** per-server prefix and module controls.
+
+## Security commands
+
+Security is enabled by default. Server admins with Manage Guild can configure its features independently. Replace `<prefix>` below with the server's command prefix (default `!`):
+
+| Command                                        | What it does                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------------- |
+| `<prefix>security`                             | Show verification and honeypot status                             |
+| `<prefix>security verification setup #channel` | Restrict member access until they pass a private image challenge  |
+| `<prefix>security verification disable`        | Remove the verification prompt, roles, and channel restrictions   |
+| `<prefix>security honeypot setup #channel`     | Monitor a channel and remove messages, applying a 24-hour timeout |
+| `<prefix>security honeypot disable`            | Stop monitoring and remove the notice                             |
+| `<prefix>security incidents [1–20]`            | Review recent honeypot incidents                                  |
+| `<prefix>security disable`                     | Disable both security features                                    |
+
+Verification needs Manage Channels and Manage Roles. Honeypot monitoring needs Moderate Members and Manage Messages. Configure a honeypot before verification if both features should be available to unverified members. Disabling the security module from `<prefix>modules` also cleans up its active settings. To disable the module globally with `modules.security = false` in `config.toml`, first turn security off in every server; startup refuses to disable protections that are still active. Incident records contain the member's ID and names, channel and message IDs, and whether the timeout and deletion succeeded; message content is not stored.
 
 ## Self-hosting
 
