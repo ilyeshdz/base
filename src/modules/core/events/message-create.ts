@@ -37,14 +37,21 @@ export function registerMessageCreateEvent(
       await command.execute({ client, message, args, modules });
     } catch (error) {
       logger.error({ err: error, commandName: name, guildId: message.guildId }, 'Command failed');
-      await message.reply({
-        embeds: [
-          createErrorEmbed(
-            'Something went wrong while running that command. Please try again, or contact a moderator if the problem continues.',
-            'Command failed',
-          ),
-        ],
-      });
+      try {
+        await message.reply({
+          embeds: [
+            createErrorEmbed(
+              'Something went wrong while running that command. Please try again, or contact a moderator if the problem continues.',
+              'Command failed',
+            ),
+          ],
+        });
+      } catch (replyError) {
+        logger.warn(
+          { err: replyError, commandName: name, guildId: message.guildId },
+          'Could not send command error reply',
+        );
+      }
     }
   });
 }
