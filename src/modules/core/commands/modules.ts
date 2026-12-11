@@ -1,4 +1,9 @@
-import { getCommandPrefix, isGuildModuleEnabled, setGuildModuleEnabled } from '../../../db/client.ts';
+import {
+  getCommandPrefix,
+  getGuildSecuritySettings,
+  isGuildModuleEnabled,
+  setGuildModuleEnabled,
+} from '../../../db/client.ts';
 import type { BotCommand, BotModule } from '../../../types.ts';
 import { createEmbed } from '../../../utils/embed.ts';
 
@@ -77,6 +82,16 @@ export const modulesCommand: BotCommand = {
     }
 
     try {
+      const securitySettings = getGuildSecuritySettings(message.guildId);
+      if (
+        module.name === 'security' &&
+        !enabled &&
+        (securitySettings?.verificationEnabled || securitySettings?.honeypotEnabled)
+      ) {
+        const guild = await message.resolveGuild();
+        if (!guild) throw new Error('I could not load this server. Please try again.');
+        await (await import('../../security/setup.ts')).disableSecurity(guild);
+      }
       await setGuildModuleEnabled(message.guildId, module.name, enabled);
       await message.reply(
         `${displayName(module.name)} has been ${enabled ? 'enabled' : 'disabled'} for this server. This setting is saved.`,
