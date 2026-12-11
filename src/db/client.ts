@@ -9,10 +9,12 @@ import {
   guildAutomodSettings,
   guildLogSettings,
   guildModuleSettings,
+  guildSecuritySettings,
   guildSettings,
   guildTicketSettings,
   guildWelcomeSettings,
   moderationCases,
+  securityIncidents,
   supportTickets,
 } from './schema.ts';
 
@@ -24,11 +26,13 @@ export const db = drizzle({
     guildSettings,
     guildModuleSettings,
     guildAutomodSettings,
+    guildSecuritySettings,
     guildWelcomeSettings,
     guildLogSettings,
     guildTicketSettings,
     moderationCases,
     supportTickets,
+    securityIncidents,
   },
 });
 
@@ -37,6 +41,7 @@ const moduleEnabledByGuild = new Map<string, Map<string, boolean>>();
 const automodSettingsByGuild = new Map<string, GuildAutomodSettings>();
 const welcomeSettingsByGuild = new Map<string, GuildWelcomeSettings>();
 const logSettingsByGuild = new Map<string, GuildLogSettings>();
+const securitySettingsByGuild = new Map<string, GuildSecuritySettings>();
 
 export const LOG_EVENT_CATEGORIES = ['messages', 'members', 'channels', 'roles', 'moderation'] as const;
 export type LogEventCategory = (typeof LOG_EVENT_CATEGORIES)[number];
@@ -61,6 +66,17 @@ export interface GuildAutomodSettings {
   preset: AutomodPreset;
   blockedTerms: string[];
   allowedTerms: string[];
+}
+
+export interface GuildSecuritySettings {
+  verificationEnabled: boolean;
+  honeypotEnabled: boolean;
+  honeypotChannelId: string | null;
+  honeypotMessageId: string | null;
+  verificationChannelId: string | null;
+  verificationMessageId: string | null;
+  unverifiedRoleId: string | null;
+  verifiedRoleId: string | null;
 }
 
 const defaultAutomodSettings: GuildAutomodSettings = {
@@ -111,6 +127,25 @@ export async function initializeDatabase(): Promise<void> {
         LOG_EVENT_CATEGORIES.includes(value as LogEventCategory),
       ),
     });
+  }
+
+  const securityRows = await db.select().from(guildSecuritySettings);
+  for (const row of securityRows) {
+    securitySettingsByGuild.set(row.guildId, {
+      verificationEnabled: row.verificationEnabled,
+      honeypotEnabled: row.honeypotEnabled,
+      honeypotChannelId: row.honeypotChannelId,
+      honeypotMessageId: row.honeypotMessageId,
+      verificationChannelId: row.verificationChannelId,
+      verificationMessageId: row.verificationMessageId,
+      unverifiedRoleId: row.unverifiedRoleId,
+      verifiedRoleId: row.verifiedRoleId,
+    });
+  }
+  if (!config.modules.security && securityRows.some((row) => row.verificationEnabled || row.honeypotEnabled)) {
+    throw new Error(
+      'Security is still active in a server. Enable modules.security in config.toml before starting this bot so verification remains functional.',
+    );
   }
 }
 
@@ -229,6 +264,61 @@ export async function saveGuildAutomodSettings(guildId: string, settings: GuildA
     blockedTerms: saved.blockedTerms,
     allowedTerms: saved.allowedTerms,
   });
+}
+
+export function getGuildSecuritySettings(guildId: string): GuildSecuritySettings | undefined {
+  const settings = securitySettingsByGuild.get(guildId);
+  return settings ? { ...settings } : undefined;
+}
+
+export async function saveGuildSecuritySettings(guildId: string, settings: GuildSecuritySettings): Promise<void> {
+  const updatedAt = new Date();
+  const saved = { ...settings, updatedAt };
+  await db
+    .insert(guildSecuritySettings)
+    .values({ guildId, ...saved })
+    .onConflictDoUpdate({
+      target: guildSecuritySettings.guildId,
+      set: {
+        verificationEnabled: saved.verificationEnabled,
+        honeypotEnabled: saved.honeypotEnabled,
+        honeypotChannelId: saved.honeypotChannelId,
+        honeypotMessageId: saved.honeypotMessageId,
+        verificationChannelId: saved.verificationChannelId,
+        verificationMessageId: saved.verificationMessageId,
+        unverifiedRoleId: saved.unverifiedRoleId,
+        verifiedRoleId: saved.verifiedRoleId,
+        updatedAt,
+      },
+    });
+  securitySettingsByGuild.set(guildId, { ...settings });
+}
+
+export async function deleteGuildSecuritySettings(guildId: string): Promise<void> {
+  await db.delete(guildSecuritySettings).where(eq(guildSecuritySettings.guildId, guildId));
+  securitySettingsByGuild.delete(guildId);
+}
+
+export async function createSecurityIncident(entry: {
+  guildId: string;
+  userId: string;
+  username: string;
+  displayName: string;
+  channelId: string;
+  messageId: string;
+  timedOut: boolean;
+  messageDeleted: boolean;
+}): Promise<void> {
+  await db.insert(securityIncidents).values(entry);
+}
+
+export async function getRecentSecurityIncidents(guildId: string, limit = 10) {
+  return db
+    .select()
+    .from(securityIncidents)
+    .where(eq(securityIncidents.guildId, guildId))
+    .orderBy(desc(securityIncidents.createdAt), desc(securityIncidents.id))
+    .limit(limit);
 }
 
 export interface NewModerationCase {

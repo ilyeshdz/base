@@ -1,0 +1,1 @@
+CREATE INDEX "security_incidents_guild_created_at" ON "security_incidents" USING btree ("guild_id","created_at");

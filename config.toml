@@ -16,3 +16,4 @@ moderation = true
 welcome = true
 logs = true
 tickets = true
+security = true
