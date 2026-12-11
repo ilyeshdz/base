@@ -1,16 +1,20 @@
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
+const webRoot = fileURLToPath(new URL('./web', import.meta.url));
+
 export default defineConfig({
   base: '/base/',
+  root: webRoot,
   plugins: [tailwindcss()],
   build: {
-    outDir: 'site-dist',
+    outDir: resolve(webRoot, 'site-dist'),
     rollupOptions: {
       input: {
-        home: resolve(process.cwd(), 'index.html'),
-        releases: resolve(process.cwd(), 'releases.html'),
+        home: resolve(webRoot, 'index.html'),
+        releases: resolve(webRoot, 'releases.html'),
       },
     },
   },

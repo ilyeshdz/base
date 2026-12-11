@@ -38,15 +38,15 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build website
         run: |
-          mkdir -p public
-          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=10" > public/releases.json
+          mkdir -p web/public
+          gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=10" > web/public/releases.json
           pnpm site:build
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site-dist
+          path: web/site-dist
 
   deploy:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
