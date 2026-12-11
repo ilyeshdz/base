@@ -6,7 +6,7 @@
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
 	--lime: #c5fa70;
-	--muted: #a0a59a;
+	--muted: #9da398;
 	--line: #292e27;
 }
 
@@ -15,37 +15,28 @@ body { margin: 0; min-width: 320px; }
 a { color: inherit; text-decoration: none; }
 a:hover { color: var(--lime); }
 .page { width: min(100% - 40px, 760px); margin: 0 auto; }
-.hero { min-height: 580px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 72px 0 84px; }
-.ghost { width: 76px; height: 76px; margin-bottom: 30px; }
-.eyebrow { color: var(--lime); font-size: 11px; font-weight: 650; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 14px; }
+.site-header { height: 72px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 650; letter-spacing: -.03em; }
+.brand img { width: 25px; height: 25px; }
+nav { display: flex; align-items: center; gap: 24px; color: var(--muted); font-size: 12px; }
+nav span { color: currentColor; }
+.hero { min-height: 390px; display: grid; align-content: center; justify-items: center; text-align: center; padding: 48px 0; }
 h1 { margin: 0; font-size: clamp(56px, 10vw, 82px); line-height: .96; letter-spacing: -.075em; font-weight: 650; }
-.intro { color: #b8bdb2; font-size: 17px; line-height: 1.65; margin: 23px 0 30px; }
-.links { display: flex; align-items: center; gap: 24px; font-size: 13px; }
-.links a span, footer a span, h3 span { color: var(--lime); }
-.primary-link { background: var(--lime); color: #15190f; font-weight: 650; padding: 12px 17px; border-radius: 999px; }
-.primary-link:hover { color: #15190f; background: #d7ff9a; }
-.section { padding: 44px 0 56px; border-top: 1px solid var(--line); }
-.section-heading { text-align: center; margin-bottom: 26px; }
-h2 { font-size: 23px; letter-spacing: -.04em; font-weight: 560; margin: 0; }
-.modules { list-style: none; padding: 0; margin: 0; }
-.modules li { display: flex; justify-content: space-between; gap: 20px; padding: 16px 2px; border-bottom: 1px solid var(--line); font-size: 14px; }
-.modules li span:first-child { font-weight: 550; }
-.modules li span:last-child, .muted { color: var(--muted); }
-.updates { padding-bottom: 72px; }
+.hero p { color: #b8bdb2; font-size: 16px; margin: 17px 0 0; }
+.section { padding: 28px 0 32px; border-top: 1px solid var(--line); }
+h2 { font-size: 13px; font-weight: 560; margin: 0 0 16px; color: #e5e9df; }
+.module-list { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+.module-list span { color: #4a5145; padding: 0 6px; }
 .releases { border-top: 1px solid var(--line); }
-.release { display: flex; justify-content: space-between; gap: 24px; align-items: flex-start; padding: 20px 2px; border-bottom: 1px solid var(--line); }
-.release-date, .version { color: var(--muted); font-size: 11px; margin: 0 0 7px; }
-.version { color: var(--lime); white-space: nowrap; border: 1px solid #3b472d; border-radius: 999px; padding: 5px 9px; }
-h3 { font-size: 15px; font-weight: 570; margin: 0; }
-.release-notes { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 8px 0 0; padding-left: 16px; }
-.muted { font-size: 13px; text-align: center; padding: 16px 0; }
-footer { border-top: 1px solid var(--line); padding: 22px 0 32px; display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 11px; }
-footer a { color: #e5e9df; }
+.release { display: flex; justify-content: space-between; gap: 24px; align-items: baseline; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.release h3 { font-size: 13px; font-weight: 530; margin: 0; }
+.release-date, .version { color: var(--muted); font-size: 11px; margin: 0; }
+.version { white-space: nowrap; }
+.release-notes { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 7px 0 0; padding-left: 16px; }
+.muted { color: var(--muted); font-size: 12px; padding: 14px 0; }
 
 @media (max-width: 560px) {
 	.page { width: min(100% - 32px, 760px); }
-	.hero { min-height: 520px; }
-	.modules li { flex-direction: column; gap: 5px; }
+	nav { gap: 14px; }
 	.release { gap: 12px; }
-	footer { flex-direction: column; }
 }
