@@ -57,6 +57,20 @@
       "when": 1796941765294,
       "tag": "0007_ticket_module",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797018692562,
+      "tag": "0008_hot_eternals",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797018737828,
+      "tag": "0009_superb_the_executioner",
+      "breakpoints": true
     }
   ]
 }

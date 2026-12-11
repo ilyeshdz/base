@@ -53,6 +53,36 @@ export const guildAutomodSettings = pgTable('guild_automod_settings', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const guildSecuritySettings = pgTable('guild_security_settings', {
+  guildId: varchar('guild_id', { length: 20 }).primaryKey(),
+  verificationEnabled: boolean('verification_enabled').notNull(),
+  honeypotEnabled: boolean('honeypot_enabled').notNull(),
+  honeypotChannelId: varchar('honeypot_channel_id', { length: 20 }),
+  honeypotMessageId: varchar('honeypot_message_id', { length: 20 }),
+  verificationChannelId: varchar('verification_channel_id', { length: 20 }),
+  verificationMessageId: varchar('verification_message_id', { length: 20 }),
+  unverifiedRoleId: varchar('unverified_role_id', { length: 20 }),
+  verifiedRoleId: varchar('verified_role_id', { length: 20 }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const securityIncidents = pgTable(
+  'security_incidents',
+  {
+    id: serial('id').primaryKey(),
+    guildId: varchar('guild_id', { length: 20 }).notNull(),
+    userId: varchar('user_id', { length: 20 }).notNull(),
+    username: varchar('username', { length: 100 }).notNull(),
+    displayName: varchar('display_name', { length: 100 }).notNull(),
+    channelId: varchar('channel_id', { length: 20 }).notNull(),
+    messageId: varchar('message_id', { length: 20 }).notNull(),
+    timedOut: boolean('timed_out').notNull(),
+    messageDeleted: boolean('message_deleted').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('security_incidents_guild_created_at').on(table.guildId, table.createdAt)],
+);
+
 export const guildWelcomeSettings = pgTable('guild_welcome_settings', {
   guildId: varchar('guild_id', { length: 20 }).primaryKey(),
   welcomeChannelId: varchar('welcome_channel_id', { length: 20 }),
