@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">Base ghost</title>
+  <desc id="desc">The Base ghost in lime green with a friendly dark face.</desc>
+  <path d="M34 79 C34 43 53 27 80 27 C110 27 126 47 126 79 V119 Q115 132 103 119 Q91 135 80 119 Q68 135 56 119 Q44 133 34 119Z" fill="#C5FA70"/>
+  <rect x="55" y="65" width="13" height="23" rx="6.5" fill="#172015"/>
+  <rect x="89" y="65" width="13" height="23" rx="6.5" fill="#172015"/>
+  <path d="M74 95 Q80 101 86 95" stroke="#172015" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

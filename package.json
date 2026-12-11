@@ -9,6 +9,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "site:dev": "vite",
+    "site:build": "vite build",
     "test": "node --experimental-strip-types --test src/modules/welcome/template.test.ts src/utils/channels.test.ts",
     "check": "biome check .",
     "format": "biome format --write .",
@@ -31,6 +33,7 @@
     "@biomejs/biome": "^2.6.10",
     "@types/node": "^22.0.0",
     "drizzle-kit": "^0.31.11",
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "vite": "^8.4.2"
   }
 }
