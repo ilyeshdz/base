@@ -64,11 +64,8 @@ function renderReleases(releases: Release[]) {
     const semver = title.match(/v?\d+\.\d+\.\d+/)?.[0] ?? release.tag_name;
     const versionLabel = `v${semver.replace(/^v/, '')}`;
     heading.textContent = versionLabel;
-    const version = document.createElement('span');
-    version.className = 'version';
-    version.textContent = index === 0 ? 'Latest' : versionLabel;
     titleBlock.append(date, heading);
-    summary.append(titleBlock, version);
+    summary.append(titleBlock);
     entry.append(summary);
 
     const notes = document.createElement('div');
@@ -80,7 +77,10 @@ function renderReleases(releases: Release[]) {
         list = document.createElement('ul');
         list.className = 'release-items';
         const label = document.createElement('h4');
-        label.textContent = line.slice(4);
+        label.textContent = line
+          .slice(4)
+          .toLowerCase()
+          .replace(/^./, (letter) => letter.toUpperCase());
         notes.append(label, list);
       } else if (/^[-*]\s+/.test(line) && list) {
         const item = document.createElement('li');

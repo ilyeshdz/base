@@ -3,51 +3,45 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<meta name="theme-color" content="#10130f" />
+		<meta name="theme-color" content="#090a0a" />
 		<meta name="description" content="Base is a self-hosted community bot with moderation, welcome messages, logs and support tickets." />
 		<title>Base</title>
 	</head>
 	<body>
 		<main class="page">
 			<header class="site-header">
-				<a class="brand" href="/base/" aria-label="Base home">
-					<img src="/assets/base-ghost.svg" alt="" />
-					<span>Base</span>
-				</a>
-				<a class="button button-small button-outline" href="https://github.com/ilyeshdz/base">Source code <span aria-hidden="true">↗</span></a>
+				<a class="brand" href="/base/" aria-label="Base home">Base</a>
+				<a class="source-link" href="https://github.com/ilyeshdz/base">Source code</a>
 			</header>
 
 			<section class="hero">
-				<p class="hero-kicker">BASE FOR FLUXER</p>
-				<h1>A simple, modern bot<br />for better communities.</h1>
+				<img class="hero-logo" src="/assets/base-ghost.svg" alt="Base ghost logo" />
+				<h1>A simple, modern bot for building better communities on Fluxer.</h1>
 				<p class="hero-copy">Open source, modular and easy to self-host.</p>
 				<div class="actions">
-					<a class="button button-primary" href="#modules">Explore modules <span aria-hidden="true">↓</span></a>
-					<a class="button button-quiet" href="#releases">View releases <span aria-hidden="true">↗</span></a>
+					<a class="action-link" href="#modules">Explore modules <span aria-hidden="true">↓</span></a>
+					<a class="action-link" href="#releases">View releases <span aria-hidden="true">↗</span></a>
 				</div>
 			</section>
 
 			<section class="section" id="modules" aria-labelledby="modules-heading">
 				<div class="section-heading">
-					<div>
-						<p class="eyebrow">Pick what your server needs</p>
-						<h2 id="modules-heading">Modules</h2>
-					</div>
+					<h2 id="modules-heading">Modules</h2>
 				</div>
 				<div class="modules">
-					<article class="module-card"><span class="module-index">01</span><h3>Moderation</h3><p>Warnings, timeouts, kicks, bans and case history.</p></article>
-					<article class="module-card"><span class="module-index">02</span><h3>Automod</h3><p>Block unwanted terms with rules you control.</p></article>
-					<article class="module-card"><span class="module-index">03</span><h3>Welcome</h3><p>Welcome new members and say goodbye when they leave.</p></article>
-					<article class="module-card"><span class="module-index">04</span><h3>Logs</h3><p>Send selected server events to a channel.</p></article>
-					<article class="module-card"><span class="module-index">05</span><h3>Tickets</h3><p>Give members a private place to ask for support.</p></article>
-					<article class="module-card"><span class="module-index">06</span><h3>Security</h3><p>Verify new members and catch honeypot activity.</p></article>
+					<article class="module"><h3>Moderation</h3><p>Warnings, timeouts, kicks, bans and case history.</p></article>
+					<article class="module"><h3>Automod</h3><p>Block unwanted terms with rules you control.</p></article>
+					<article class="module"><h3>Welcome</h3><p>Welcome new members and say goodbye when they leave.</p></article>
+					<article class="module"><h3>Logs</h3><p>Send selected server events to a channel.</p></article>
+					<article class="module"><h3>Tickets</h3><p>Give members a private place to ask for support.</p></article>
+					<article class="module"><h3>Security</h3><p>Verify new members and catch honeypot activity.</p></article>
 				</div>
 			</section>
 
 			<section class="section" id="releases" aria-labelledby="releases-heading">
 				<div class="section-heading release-heading">
-					<div><p class="eyebrow">Changelog</p><h2 id="releases-heading">Releases</h2></div>
-					<a class="button button-outline" href="https://github.com/ilyeshdz/base/releases">All releases <span aria-hidden="true">↗</span></a>
+					<h2 id="releases-heading">Releases</h2>
+					<a class="action-link" href="https://github.com/ilyeshdz/base/releases">All releases <span aria-hidden="true">↗</span></a>
 				</div>
 				<div id="release-list" class="releases" aria-live="polite"><p class="muted">Loading releases…</p></div>
 			</section>
