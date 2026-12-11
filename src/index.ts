@@ -9,7 +9,8 @@ if (!token) {
   throw new Error('Missing FLUXER_BOT_TOKEN. Copy .env.example to .env and add your bot token.');
 }
 
-const client = new Client();
+const instanceUrl = process.env.FLUXER_INSTANCE_URL?.trim();
+const client = instanceUrl ? await Client.fromDiscovery(instanceUrl) : new Client();
 registerPresenceEvents(client);
 
 await initializeDatabase();

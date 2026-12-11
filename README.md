@@ -36,7 +36,7 @@ Requirements: Node.js 22.13+, pnpm 12.26.0, Docker Compose, and a Fluxer bot tok
 cp .env.example .env
 ```
 
-Add the bot token to `.env`, then start Base and its PostgreSQL database:
+Add the bot token to `.env`, then start Base and its PostgreSQL database. To connect to a self-hosted Fluxer instance, set `FLUXER_INSTANCE_URL` to its origin; Base uses the instance discovery document to select its API endpoint. Leave it empty to use the default hosted Fluxer endpoints.
 
 ```sh
 docker compose up --build -d
