@@ -4,48 +4,45 @@
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="theme-color" content="#090a0a" />
-		<meta name="description" content="Base is a self-hosted community bot with moderation, welcome messages, logs and support tickets." />
-		<title>Base</title>
+		<meta name="description" content="A simple, modern bot for building better communities on Fluxer." />
+		<title>Base — a bot for Fluxer</title>
 	</head>
 	<body>
-		<main class="page">
+		<main class="page-shell">
 			<header class="site-header">
-				<a class="brand" href="/base/" aria-label="Base home">Base</a>
-				<a class="source-link" href="https://github.com/ilyeshdz/base">Source code</a>
+				<a class="brand" href="/base/" aria-label="Base home">
+					<img src="/assets/base-ghost.svg" alt="" />
+					<span>Base</span>
+				</a>
+				<nav class="site-nav" aria-label="Main navigation">
+					<a href="/base/releases.html">Releases</a>
+					<a class="source-link" href="https://github.com/ilyeshdz/base">Source code <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+				</nav>
 			</header>
 
 			<section class="hero">
 				<img class="hero-logo" src="/assets/base-ghost.svg" alt="Base ghost logo" />
-				<h1>A simple, modern bot for building <span>better communities</span> on Fluxer.</h1>
+				<h1>A simple, modern bot</h1>
+				<p class="hero-tagline">For building better communities on Fluxer.</p>
 				<p class="hero-copy">Open source, modular and easy to self-host.</p>
 				<div class="actions">
-					<a class="action-primary" href="#releases">View releases <span aria-hidden="true">↗</span></a>
-					<a class="action-link" href="#modules">Explore modules <span aria-hidden="true">↓</span></a>
+					<a class="button button-primary" href="/base/releases.html">View releases</a>
+					<a class="button button-secondary" href="https://github.com/ilyeshdz/base">View repository <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
 				</div>
 			</section>
 
 			<section class="section" id="modules" aria-labelledby="modules-heading">
-				<div class="section-heading">
-					<h2 id="modules-heading">Modules</h2>
-				</div>
+				<div class="section-heading"><h2 id="modules-heading">Modules</h2></div>
 				<div class="modules">
-					<article class="module"><h3>Moderation</h3><p>Warnings, timeouts, kicks, bans and case history.</p></article>
-					<article class="module"><h3>Automod</h3><p>Block unwanted terms with rules you control.</p></article>
-					<article class="module"><h3>Welcome</h3><p>Welcome new members and say goodbye when they leave.</p></article>
-					<article class="module"><h3>Logs</h3><p>Send selected server events to a channel.</p></article>
-					<article class="module"><h3>Tickets</h3><p>Give members a private place to ask for support.</p></article>
-					<article class="module"><h3>Security</h3><p>Verify new members and catch honeypot activity.</p></article>
+					<article class="module-card"><h3>Moderation</h3><p>Warnings, timeouts, kicks, bans and case history.</p></article>
+					<article class="module-card"><h3>Automod</h3><p>Block unwanted terms with rules you control.</p></article>
+					<article class="module-card"><h3>Welcome</h3><p>Welcome new members and say goodbye when they leave.</p></article>
+					<article class="module-card"><h3>Logs</h3><p>Send selected server events to a channel.</p></article>
+					<article class="module-card"><h3>Tickets</h3><p>Give members a private place to ask for support.</p></article>
+					<article class="module-card"><h3>Security</h3><p>Verify new members and catch honeypot activity.</p></article>
 				</div>
-			</section>
-
-			<section class="section" id="releases" aria-labelledby="releases-heading">
-				<div class="section-heading release-heading">
-					<h2 id="releases-heading">Releases</h2>
-					<a class="action-link" href="https://github.com/ilyeshdz/base/releases">All releases <span aria-hidden="true">↗</span></a>
-				</div>
-				<div id="release-list" class="releases" aria-live="polite"><p class="muted">Loading releases…</p></div>
 			</section>
 		</main>
-		<script type="module" src="/src/site.ts"></script>
+		<script type="module" src="/src/home.ts"></script>
 	</body>
 </html>

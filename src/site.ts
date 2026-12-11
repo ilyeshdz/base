@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { ArrowLeft, ArrowUpRight, createIcons } from 'lucide';
 import './style.css';
 
 type Release = {
@@ -98,6 +99,7 @@ function renderReleases(releases: Release[]) {
     entry.append(notes);
     target.append(entry);
   }
+  createIcons({ icons: { ArrowLeft, ArrowUpRight } });
 }
 
 function appendReleaseText(target: HTMLElement, markdown: string) {
@@ -139,3 +141,4 @@ async function loadReleases() {
 }
 
 void loadReleases();
+createIcons({ icons: { ArrowLeft, ArrowUpRight } });
